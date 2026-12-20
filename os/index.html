@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karim OS — العيادة</title>
+<meta name="description" content="لوحة إدارة حجوزات عيادة د. كريم الشوربجي — لابتوب وتابلت.">
+<meta name="theme-color" content="#141210">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --onyx:#141210; --ink:#2A2721; --muted:#7C7466; --paper:#F7F5F0; --card:#fff;
+  --gold:#A8894F; --gold-soft:#F3EDE0; --line:#E7E0D2; --line2:#F0EBE0;
+  --ok:#2F6B4F; --ok-soft:#E8F2EC; --red:#A2402F; --red-soft:#FAEDEA;
+  --blue:#3B5BA5; --blue-soft:#EAEFF8; --amber:#9A6B1F; --amber-soft:#F8F0DF;
+  --r:16px; --shadow:0 10px 30px rgba(20,18,16,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+  background:var(--paper); color:var(--ink);
+  -webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--gold)}
+[hidden]{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:var(--onyx);color:#F4EFE6;border-bottom:1px solid rgba(255,255,255,.06)}
+.topbar .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:baseline;gap:8px;font-weight:700;letter-spacing:.4px}
+.brand .k{color:var(--gold);font-size:1.05rem}
+.brand small{color:#BFB6A6;font-weight:400;font-size:.8rem}
+.top-actions{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.conn{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:#CFC7B8;white-space:nowrap}
+.conn .dot{width:8px;height:8px;border-radius:50%;background:#8a8578}
+.conn.on .dot{background:#69B98A;box-shadow:0 0 0 3px rgba(105,185,138,.18)}
+.conn.err .dot{background:#E07A66}
+.icon-btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#F4EFE6;border-radius:10px;height:36px;padding:0 12px;font-size:.82rem}
+.icon-btn:hover{background:rgba(255,255,255,.13)}
+
+/* ---------- tabs ---------- */
+.tabs{position:fixed;inset-inline:0;bottom:0;z-index:45;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;max-width:160px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 4px;border-radius:12px;color:var(--muted);font-size:.72rem}
+.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--onyx);background:var(--gold-soft);font-weight:600}
+
+/* ---------- generic ---------- */
+.page{display:none;padding:18px 0 8px}
+.page.on{display:block}
+.h1{font-size:1.25rem;margin:0 0 4px}
+.sub{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.red{background:#fff;border-color:#E5C9C2;color:var(--red)}
+.btn.ghost{background:transparent}
+.btn.wa{background:#fff;border-color:#CBE3D3;color:var(--ok)}
+.btn:disabled{opacity:.5;cursor:default}
+.inp{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;outline:none}
+.inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,137,79,.15)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:600;border:1px solid transparent}
+.st-pending{background:var(--amber-soft);color:var(--amber);border-color:#EAD9B8}
+.st-confirmed{background:var(--blue-soft);color:var(--blue);border-color:#CBD8EF}
+.st-attended{background:var(--ok-soft);color:var(--ok);border-color:#C9E2D3}
+.st-cancelled{background:var(--red-soft);color:var(--red);border-color:#EBCFC8}
+.st-noshow{background:#EEEBE5;color:#6B6455;border-color:#DED8CB}
+.empty{text-align:center;color:var(--muted);padding:36px 16px;font-size:.9rem}
+.notice{border-radius:var(--r);padding:12px 14px;font-size:.85rem;line-height:1.7;border:1px solid}
+.notice.warn{background:var(--amber-soft);border-color:#EAD9B8;color:#6B4D14}
+.notice.err{background:var(--red-soft);border-color:#EBCFC8;color:#7A2A1D}
+.notice.ok{background:var(--ok-soft);border-color:#C9E2D3;color:#1F5138}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+
+/* ---------- auth ---------- */
+.auth-shell{min-height:calc(100vh - 160px);display:grid;place-items:center;padding:24px 0}
+.auth-card{width:100%;max-width:420px;padding:28px 24px}
+.auth-logo{width:64px;height:64px;border-radius:18px;background:var(--onyx);display:grid;place-items:center;margin:0 auto 14px;color:var(--gold);font-size:1.7rem;font-weight:700}
+.auth-card h1{text-align:center;font-size:1.3rem;margin:0 0 4px}
+.auth-card .sub{text-align:center}
+.auth-msg{min-height:20px;font-size:.82rem;margin-top:10px}
+.auth-msg.err{color:var(--red)}
+.auth-msg.ok{color:var(--ok)}
+
+/* ---------- bookings ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:.8rem;color:var(--muted)}
+.chip.on{background:var(--onyx);color:#fff;border-color:var(--onyx)}
+.chip .n{opacity:.7;margin-inline-start:4px;font-size:.72rem}
+.search{flex:1;min-width:180px}
+.bk-grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.bk-grid{grid-template-columns:1fr 1fr}}
+.bk{padding:14px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.bk-top{display:flex;align-items:flex-start;gap:8px}
+.bk-name{font-weight:700;font-size:1rem}
+.bk-phone{direction:ltr;unicode-bidi:isolate;font-size:.8rem;color:var(--muted)}
+.bk-meta{font-size:.8rem;color:var(--muted);line-height:1.8}
+.bk-meta b{color:var(--ink);font-weight:600}
+.bk-msg{font-size:.8rem;color:#5F594D;background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.bk-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.bk-actions .btn{padding:7px 11px;font-size:.78rem;border-radius:10px}
+.bk-when{font-size:.72rem;color:#A39A89}
+.sync-tag{font-size:.68rem;color:var(--amber)}
+
+/* ---------- stats ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:700px){.stat-grid{grid-template-columns:repeat(5,1fr)}}
+.stat{padding:14px;text-align:center}
+.stat b{display:block;font-size:1.6rem;line-height:1.2}
+.stat span{font-size:.75rem;color:var(--muted)}
+.stat.s-pending b{color:var(--amber)} .stat.s-confirmed b{color:var(--blue)}
+.stat.s-attended b{color:var(--ok)} .stat.s-cancelled b{color:var(--red)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding:16px}
+.bars .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.bars .bar i{display:block;width:100%;max-width:44px;background:linear-gradient(180deg,var(--gold),#C9AE79);border-radius:8px 8px 3px 3px;min-height:3px}
+.bars .bar small{font-size:.65rem;color:var(--muted)}
+.tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line2);text-align:start}
+.tbl th{color:var(--muted);font-weight:600;font-size:.75rem}
+.tbl tr:last-child td{border-bottom:0}
+
+/* ---------- patients ---------- */
+.pt-grid{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:760px){.pt-grid{grid-template-columns:1fr 1fr}}
+.pt{padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.pt-av{width:42px;height:42px;border-radius:50%;background:var(--gold-soft);color:var(--gold);display:grid;place-items:center;font-weight:700;flex:none}
+.pt b{display:block;font-size:.95rem}
+.pt small{color:var(--muted);font-size:.76rem;line-height:1.6}
+
+/* ---------- sheet ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(20,18,16,.45);z-index:60;display:none}
+.sheet-bg.on{display:block}
+.sheet{position:fixed;z-index:61;inset-inline:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;max-height:88vh;overflow:auto;
+  transform:translateY(102%);transition:transform .25s ease;box-shadow:0 -18px 50px rgba(0,0,0,.25)}
+.sheet.on{transform:none}
+@media(min-width:760px){.sheet{inset-inline:auto;left:50%;translate:-50% 0;width:640px;bottom:0}}
+.sheet-in{padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+.sheet .grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 14px}
+.sheet h2{margin:0 0 2px;font-size:1.1rem}
+.kv{display:grid;grid-template-columns:88px 1fr;gap:6px 10px;font-size:.85rem;margin:12px 0;line-height:1.7}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.sheet-msg{white-space:pre-line;font-size:.82rem;background:var(--paper);border-radius:12px;padding:10px 12px;border:1px solid var(--line);max-height:180px;overflow:auto}
+.sheet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note-area{width:100%;min-height:64px;margin-top:8px;resize:vertical}
+.toast{position:fixed;bottom:90px;left:50%;translate:-50% 0;background:var(--onyx);color:#fff;padding:10px 18px;border-radius:999px;font-size:.82rem;
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:70;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(0,0,0,.15);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.code{font-family:Consolas,monospace;font-size:.72rem;direction:ltr;text-align:left;background:#1E1B18;color:#EDE7DA;border-radius:12px;padding:12px;overflow:auto;max-height:220px;white-space:pre}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="k">K</span> KARIM OS <small>العيادة</small></div>
+    <div class="top-actions">
+      <span class="conn" id="conn"><span class="dot"></span><span id="conn-txt">أوفلاين</span></span>
+      <button class="icon-btn" id="btn-refresh" title="تحديث">↻ تحديث</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= AUTH ================= -->
+  <section class="page" id="page-auth">
+    <div class="auth-shell">
+      <div class="card auth-card">
+        <div class="auth-logo">K</div>
+        <h1>Karim OS — العيادة</h1>
+        <p class="sub">ادخل بحسابك عشان تشوف حجوزات الموقع من أي جهاز.</p>
+        <div class="field"><label for="a-email">الإيميل</label>
+          <input class="inp" id="a-email" type="email" autocomplete="username" dir="ltr" placeholder="you@example.com"></div>
+        <div class="field"><label for="a-pass">كلمة السر</label>
+          <input class="inp" id="a-pass" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••••"></div>
+        <div class="row">
+          <button class="btn gold" id="btn-login" style="flex:1">دخول</button>
+          <button class="btn" id="btn-signup">حساب جديد</button>
+        </div>
+        <div class="auth-msg" id="auth-msg"></div>
+        <p class="sub" style="margin:14px 0 0;font-size:.75rem">
+          أول مرة؟ اضغط «حساب جديد» بنفس الإيميل اللي هيتحط في قواعد الأمان في Firebase.
+          <br>للمساعدة: <a href="https://console.firebase.google.com/project/dr-karim-elshourbagy/overview" target="_blank" rel="noopener">Firebase Console</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BOOKINGS ================= -->
+  <section class="page" id="page-bookings">
+    <h1 class="h1">الحجوزات</h1>
+    <p class="sub" id="bk-sub">كل حجز جاي من الموقع بيظهر هنا لحظيًا.</p>
+
+    <div id="bk-banner"></div>
+
+    <div class="toolbar">
+      <div class="chips" id="chips-status"></div>
+      <div class="spacer"></div>
+      <div class="chips" id="chips-when"></div>
+    </div>
+    <div class="toolbar">
+      <div class="chips" id="chips-branch"></div>
+    </div>
+    <div class="toolbar">
+      <input class="inp search" id="bk-search" placeholder="بحث بالاسم أو التليفون…">
+    </div>
+
+    <div class="bk-grid" id="bk-list"></div>
+    <div class="empty" id="bk-empty" hidden>مفيش حجوزات مطابقة للفلتر الحالي.</div>
+  </section>
+
+  <!-- ================= PATIENTS ================= -->
+  <section class="page" id="page-patients">
+    <h1 class="h1">المرضى</h1>
+    <p class="sub">كل مريض اتجمع من حجوزاته — اضغط على أي حد تشوف تاريخه.</p>
+    <input class="inp" id="pt-search" placeholder="بحث بالاسم أو التليفون…" style="margin-bottom:12px">
+    <div class="pt-grid" id="pt-list"></div>
+    <div class="empty" id="pt-empty" hidden>لسه مفيش مرضى مسجلين.</div>
+  </section>
+
+  <!-- ================= STATS ================= -->
+  <section class="page" id="page-stats">
+    <h1 class="h1">الإحصائيات</h1>
+    <p class="sub">نظرة سريعة على شغل العيادة.</p>
+    <div class="stat-grid" id="stat-grid"></div>
+    <h2 class="h1" style="font-size:1rem;margin:20px 0 8px">آخر 7 أيام</h2>
+    <div class="card bars" id="stat-bars"></div>
+    <h2 class="h1" style="font-size:1rem;margin:20px 0 8px">حسب الفرع</h2>
+    <div class="card" style="overflow:auto"><table class="tbl" id="stat-branches"></table></div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="page" id="page-settings">
+    <h1 class="h1">الإعدادات</h1>
+    <p class="sub">الحساب، الاتصال، والنسخة الاحتياطية.</p>
+
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <b>الحساب</b>
+      <div class="row" style="margin-top:10px">
+        <span id="set-email" dir="ltr" style="font-size:.85rem"></span>
+        <span class="spacer"></span>
+        <button class="btn red" id="btn-logout">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <b>الاتصال بـ Firebase</b>
+      <p class="sub" style="margin:8px 0">المشروع: <code id="set-project"></code></p>
+      <p class="sub" style="margin:0 0 10px">
+        لو الحجوزات مش بتظهر: افتح Firebase Console ← Firestore Database ← Rules والصق القواعد دي (بدّل الإيميل بإيميلك) واضغط Publish.
+      </p>
+      <div class="row">
+        <button class="btn" id="btn-copy-rules">نسخ القواعد</button>
+        <a class="btn ghost" href="https://console.firebase.google.com/project/dr-karim-elshourbagy/firestore/rules" target="_blank" rel="noopener">فتح Firebase Console ↗</a>
+      </div>
+      <pre class="code" id="rules-pre" style="margin-top:12px"></pre>
+    </div>
+
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <b>البيانات</b>
+      <p class="sub" style="margin:8px 0">الحجوزات بتتخزن محليًا كمان عشان تشتغل لو النت قطع.</p>
+      <div class="row">
+        <button class="btn" id="btn-export">تنزيل نسخة JSON</button>
+        <button class="btn red" id="btn-clearcache">مسح الكاش المحلي</button>
+      </div>
+      <p class="sub" id="cache-info" style="margin:10px 0 0"></p>
+    </div>
+
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <b>تثبيت على الجهاز</b>
+      <p class="sub" style="margin:8px 0 0;line-height:1.9">
+        تابلت / موبايل: من المتصفح ← «إضافة إلى الشاشة الرئيسية».<br>
+        لابتوب (Chrome/Edge): من شريط العنوان ← أيقونة التثبيت ⊕.
+      </p>
+    </div>
+
+    <p class="sub" style="text-align:center;font-size:.72rem">Karim OS Clinic · v1.0 · <span id="set-version"></span></p>
+  </section>
+
+</main>
+
+<nav class="tabs" id="tabs" hidden>
+  <button data-tab="bookings" class="on">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>الحجوزات</button>
+  <button data-tab="patients">
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2"/><path d="M16 4.5a3 3 0 0 1 0 6M17.5 14.8c2 .5 3.2 2.2 3.5 4.5"/></svg>المرضى</button>
+  <button data-tab="stats">
+    <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>الإحصائيات</button>
+  <button data-tab="settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>الإعدادات</button>
+</nav>
+
+<div class="sheet-bg" id="sheet-bg"></div>
+<div class="sheet" id="sheet"><div class="sheet-in" id="sheet-in"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Karim OS Clinic — v1.0
+   Firebase project + public web API key (same as the website).
+   Data stays protected by Firestore security rules; this file holds no
+   patient data.
+===================================================================== */
+var CFG = { project: "dr-karim-elshourbagy", key: "AIzaSyDHPPFqQG-rA8hRUgWAadoNs_sGRXVVWMA" };
+var BRANCHES = [
+  { id: "hilal-salam",    name: "دار الهلال — السلام (إسبيكو)" },
+  { id: "dao-arabella",   name: "DAO Derma — Arabella" },
+  { id: "dao-uvenues",    name: "DAO Derma — Uvenues" },
+  { id: "renyou",         name: "Renyou — الشيراتون" },
+  { id: "renyou-madinaty", name: "Renyou — مدينتي" }
+];
+var ST = {
+  pending:   { label: "جديد",   cls: "st-pending" },
+  confirmed: { label: "متأكد",  cls: "st-confirmed" },
+  attended:  { label: "حضر",    cls: "st-attended" },
+  cancelled: { label: "ملغي",   cls: "st-cancelled" },
+  noshow:    { label: "مجاش",   cls: "st-noshow" }
+};
+var FS_BASE = "https://firestore.googleapis.com/v1/projects/" + CFG.project + "/databases/(default)/documents";
+var ID_BASE = "https://identitytoolkit.googleapis.com/v1/accounts:";
+var TOKEN_URL = "https://securetoken.googleapis.com/v1/token?key=" + CFG.key;
+var AUTH_KEY = "kos.auth.v1", CACHE_KEY = "kos.bookings.v1", CACHE_AT = "kos.bookingsAt.v1", QUEUE_KEY = "kos.queue.v1";
+
+var S = {
+  auth: null,
+  bookings: [],
+  view: "bookings",
+  st: "all", branch: "all", when: "all", q: "",
+  ptq: "",
+  loaded: false,
+  lastSync: 0,
+  netErr: null
+};
+
+/* ---------------- utils ---------------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]; }); }
+function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("on"); }, 2600); }
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function dayKey(d){ d = d ? new Date(d) : new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function fmtDate(v){
+  if (!v) return "";
+  var d = new Date(v); if (isNaN(d)) return String(v);
+  var wd = ["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"][d.getDay()];
+  return wd + " " + d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear() + " · " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function rel(v){
+  if (!v) return "";
+  var s = Math.floor((Date.now() - new Date(v).getTime()) / 1000);
+  if (s < 60) return "دلوقتي";
+  if (s < 3600) return "من " + Math.floor(s / 60) + " دقيقة";
+  if (s < 86400) return "من " + Math.floor(s / 3600) + " ساعة";
+  if (s < 2592000) return "من " + Math.floor(s / 86400) + " يوم";
+  return fmtDate(v);
+}
+function intlPhone(p){
+  p = String(p || "").replace(/[^\d+]/g, "");
+  if (p.indexOf("+") === 0) p = p.slice(1);
+  if (p.indexOf("00") === 0) p = p.slice(2);
+  if (p.indexOf("20") === 0) return p;
+  if (p.indexOf("0") === 0) return "20" + p.slice(1);
+  return p ? "20" + p : "";
+}
+function branchName(id, fallback){
+  var b = BRANCHES.filter(function(x){ return x.id === id; })[0];
+  return b ? b.name : (fallback || "");
+}
+function statusOf(b){ return b.status && ST[b.status] ? b.status : "pending"; }
+
+/* ---------------- auth (Firebase REST) ---------------- */
+function saveAuth(d){
+  S.auth = { email: d.email, idToken: d.idToken, refreshToken: d.refreshToken,
+             exp: Date.now() + (Number(d.expiresIn || 3600) - 90) * 1000 };
+  try { localStorage.setItem(AUTH_KEY, JSON.stringify(S.auth)); } catch(e){}
+}
+function loadAuth(){
+  try { var a = JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); if (a && a.refreshToken) S.auth = a; } catch(e){}
+  return S.auth;
+}
+function authErr(d){
+  var m = (d && d.error && d.error.message) || "ERROR";
+  var map = {
+    "INVALID_LOGIN_CREDENTIALS": "الإيميل أو كلمة السر غلط.",
+    "EMAIL_NOT_FOUND": "الإيميل ده مش مسجل — اعمل حساب جديد.",
+    "INVALID_PASSWORD": "كلمة السر غلط.",
+    "USER_DISABLED": "الحساب متوقف.",
+    "EMAIL_EXISTS": "الإيميل ده مسجل قبل كده — ادخل بكلمة السر.",
+    "WEAK_PASSWORD": "كلمة السر لازم 6 حروف على الأقل.",
+    "INVALID_EMAIL": "الإيميل مش مظبوط.",
+    "OPERATION_NOT_ALLOWED": "تسجيل الدخول بالإيميل مقفول في المشروع.",
+    "TOO_MANY_ATTEMPTS_TRY_LATER": "محاولات كتير — استنى شوية وجرب تاني."
+  };
+  return map[m] || ("مشكلة: " + m);
+}
+async function apiAuth(path, body){
+  var r = await fetch(ID_BASE + path + "?key=" + CFG.key, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  var d = await r.json().catch(function(){ return {}; });
+  if (!r.ok) throw new Error(authErr(d));
+  return d;
+}
+async function signIn(email, pass){
+  var d = await apiAuth("signInWithPassword", { email: email, password: pass, returnSecureToken: true });
+  saveAuth(d);
+}
+async function signUp(email, pass){
+  var d = await apiAuth("signUp", { email: email, password: pass, returnSecureToken: true });
+  saveAuth(d);
+}
+async function ensureToken(){
+  if (!S.auth) throw new Error("مش مسجل دخول");
+  if (Date.now() < S.auth.exp && S.auth.idToken) return S.auth.idToken;
+  var r = await fetch(TOKEN_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(S.auth.refreshToken) });
+  var d = await r.json().catch(function(){ return {}; });
+  if (!r.ok) { signOutLocal(); throw new Error("الجلسة انتهت — سجل دخول تاني."); }
+  saveAuth({ email: S.auth.email, idToken: d.id_token, refreshToken: d.refresh_token, expiresIn: d.expires_in });
+  return S.auth.idToken;
+}
+function signOutLocal(){
+  S.auth = null;
+  try { localStorage.removeItem(AUTH_KEY); } catch(e){}
+  showAuth();
+}
+
+/* ---------------- firestore (REST) ---------------- */
+function fv(v){
+  if (!v || typeof v !== "object") return "";
+  if ("stringValue" in v) return v.stringValue;
+  if ("timestampValue" in v) return v.timestampValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return v.doubleValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(fv);
+  if ("mapValue" in v) { var o = {}; var f = v.mapValue.fields || {}; Object.keys(f).forEach(function(k){ o[k] = fv(f[k]); }); return o; }
+  return "";
+}
+function docToObj(doc){
+  var o = { id: doc.name.split("/").pop() };
+  var f = doc.fields || {};
+  Object.keys(f).forEach(function(k){ o[k] = fv(f[k]); });
+  return o;
+}
+function FsErr(status, code, msg){ this.status = status; this.code = code; this.message = msg || code; }
+FsErr.prototype = Object.create(Error.prototype);
+
+async function fsAuthFetch(url, opt){
+  opt = opt || {};
+  var token = await ensureToken();
+  opt.headers = Object.assign({ "Content-Type": "application/json", "Authorization": "Bearer " + token }, opt.headers || {});
+  var r = await fetch(url, opt);
+  if (r.status === 401) {
+    S.auth.exp = 0;
+    token = await ensureToken();
+    opt.headers["Authorization"] = "Bearer " + token;
+    r = await fetch(url, opt);
+  }
+  return r;
+}
+async function fsList(){
+  var body = { structuredQuery: {
+    from: [{ collectionId: "bookings" }],
+    orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }],
+    limit: 500
+  } };
+  var r = await fsAuthFetch(FS_BASE + ":runQuery", { method: "POST", body: JSON.stringify(body) });
+  if (!r.ok) {
+    var d = await r.json().catch(function(){ return {}; });
+    var e = (d && d.error) || {};
+    throw new FsErr(r.status, e.status || "", e.message || "");
+  }
+  var arr = await r.json();
+  return arr.filter(function(x){ return x.document; }).map(function(x){ return docToObj(x.document); });
+}
+async function fsPatch(id, patch){
+  var mask = Object.keys(patch).map(function(k){ return "updateMask.fieldPaths=" + encodeURIComponent(k); }).join("&");
+  var fields = {};
+  Object.keys(patch).forEach(function(k){
+    var v = patch[k];
+    fields[k] = (v === null) ? { nullValue: null } : { stringValue: String(v) };
+  });
+  var r = await fsAuthFetch(FS_BASE + "/bookings/" + encodeURIComponent(id) + "?" + mask, {
+    method: "PATCH", body: JSON.stringify({ fields: fields }) });
+  if (!r.ok) {
+    var d = await r.json().catch(function(){ return {}; });
+    var e = (d && d.error) || {};
+    throw new FsErr(r.status, e.status || "", e.message || "");
+  }
+  return r.json();
+}
+
+/* ---------------- cache + queue ---------------- */
+function loadCache(){
+  try {
+    S.bookings = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+    S.lastSync = Number(localStorage.getItem(CACHE_AT) || 0);
+  } catch(e){ S.bookings = []; }
+}
+function saveCache(){
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(S.bookings));
+    localStorage.setItem(CACHE_AT, String(S.lastSync));
+  } catch(e){}
+}
+function mergeBookings(fresh){
+  var map = {};
+  S.bookings.forEach(function(b){ map[b.id] = b; });
+  fresh.forEach(function(b){ map[b.id] = Object.assign(map[b.id] || {}, b); });
+  var out = Object.keys(map).map(function(k){ return map[k]; });
+  out.sort(function(a, b){ return String(b.at || "").localeCompare(String(a.at || "")); });
+  return out;
+}
+function getQueue(){ try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch(e){ return []; } }
+function setQueue(q){ try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch(e){} }
+function queuePatch(id, patch){
+  var q = getQueue().filter(function(x){ return x.id !== id; });
+  q.push({ id: id, patch: patch, at: Date.now() });
+  setQueue(q);
+}
+async function flushQueue(){
+  var q = getQueue();
+  if (!q.length) return;
+  var rest = [], hardStop = false;
+  for (var i = 0; i < q.length; i++) {
+    var item = q[i];
+    if (hardStop) { rest.push(item); continue; }
+    try { await fsPatch(item.id, item.patch); }
+    catch(e){
+      rest.push(item);
+      if (!(e instanceof FsErr) || e.status >= 500) hardStop = true;
+    }
+  }
+  setQueue(rest);
+}
+
+/* ---------------- sync ---------------- */
+var syncing = false;
+async function sync(opts){
+  opts = opts || {};
+  if (!S.auth || syncing) return;
+  syncing = true;
+  setConn("sync");
+  try {
+    await flushQueue();
+    var fresh = await fsList();
+    S.bookings = mergeBookings(fresh);
+    S.lastSync = Date.now();
+    S.netErr = null;
+    saveCache();
+    renderAll();
+    if (opts.toast) toast("اتحدثت ✓");
+  } catch(e) {
+    S.netErr = e;
+    renderBanner();
+    if (e instanceof FsErr && e.status === 403) setConn("err", "محتاج صلاحية");
+    else if (e instanceof FsErr) setConn("err", "خطأ " + e.status);
+    else setConn("err", "أوفلاين");
+  } finally {
+    syncing = false;
+    if (!S.netErr) setConn("ok", "متصل");
+  }
+}
+function setConn(kind, txt){
+  var el = $("conn");
+  el.className = "conn" + (kind === "ok" ? " on" : kind === "err" ? " err" : "");
+  $("conn-txt").textContent = kind === "sync" ? "بيزامن…" : (txt || (kind === "ok" ? "متصل" : "أوفلاين"));
+}
+
+/* ---------------- views ---------------- */
+function showAuth(){
+  $("tabs").hidden = true;
+  ["bookings","patients","stats","settings"].forEach(function(v){ $("page-" + v).classList.remove("on"); });
+  $("page-auth").classList.add("on");
+}
+function showApp(){
+  $("tabs").hidden = false;
+  $("page-auth").classList.remove("on");
+  go(S.view || "bookings");
+  loadCache();
+  renderAll();
+  sync();
+}
+function go(v){
+  S.view = v;
+  ["bookings","patients","stats","settings"].forEach(function(x){ $("page-" + x).classList.toggle("on", x === v); });
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function(b){ b.classList.toggle("on", b.getAttribute("data-tab") === v); });
+  $("page-auth").classList.remove("on");
+  if (v === "settings") renderSettings();
+  if (v === "stats") renderStats();
+  if (v === "patients") renderPatients();
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- render: bookings ---------------- */
+function filtered(){
+  var today = dayKey();
+  return S.bookings.filter(function(b){
+    var st = statusOf(b);
+    if (S.st !== "all" && st !== S.st) return false;
+    if (S.branch !== "all") {
+      var bid = b.branchId || "";
+      if (bid ? bid !== S.branch : branchName(null, b.branch) !== branchName(S.branch)) return false;
+    }
+    if (S.when === "today" && (!b.at || dayKey(b.at) !== today)) return false;
+    if (S.when === "upcoming" && b.at && new Date(b.at) < new Date(today + "T00:00:00")) return false;
+    if (S.q) {
+      var q = S.q.toLowerCase();
+      var hay = ((b.name || "") + " " + (b.phone || "") + " " + (b.branch || "") + " " + (b.service || "")).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+}
+function chipsHTML(list, cur, attr){
+  return list.map(function(x){
+    return '<button class="chip' + (cur === x[0] ? " on" : "") + '" data-' + attr + '="' + esc(x[0]) + '">' + esc(x[1]) +
+      (x[2] != null ? '<span class="n">' + x[2] + '</span>' : "") + "</button>";
+  }).join("");
+}
+function renderChips(){
+  var counts = { all: S.bookings.length, pending: 0, confirmed: 0, attended: 0, cancelled: 0, noshow: 0 };
+  S.bookings.forEach(function(b){ counts[statusOf(b)] = (counts[statusOf(b)] || 0) + 1; });
+  $("chips-status").innerHTML = chipsHTML([
+    ["all", "الكل", counts.all], ["pending", "جديد", counts.pending], ["confirmed", "متأكد", counts.confirmed],
+    ["attended", "حضر", counts.attended], ["cancelled", "ملغي", counts.cancelled]
+  ], S.st, "st");
+  $("chips-when").innerHTML = chipsHTML([["all","كل التواريخ"],["today","النهاردة"],["upcoming","الجاي"]], S.when, "when");
+  var bl = [["all", "كل الفروع"]].concat(BRANCHES.map(function(b){ return [b.id, b.name]; }));
+  $("chips-branch").innerHTML = chipsHTML(bl, S.branch, "branch");
+}
+function bkCard(b){
+  var st = statusOf(b), s = ST[st];
+  var when = b.at ? rel(b.at) : "";
+  var bid = b.branchId || "";
+  return '<article class="card bk" data-open="' + esc(b.id) + '">' +
+    '<div class="bk-top"><div><div class="bk-name">' + esc(b.name || "بدون اسم") + '</div>' +
+    '<div class="bk-phone">' + esc(b.phone || "") + '</div></div>' +
+    '<span class="spacer"></span><span class="badge ' + s.cls + '">' + s.label + '</span></div>' +
+    '<div class="bk-meta">' +
+      "<div><b>" + esc(b.branch || branchName(bid) || "بدون فرع") + "</b>" + (b.day ? " · " + esc(b.day) : "") + (b.time ? " · " + esc(b.time) : "") + "</div>" +
+      (b.service ? "<div>" + esc(b.service) + "</div>" : "") +
+    "</div>" +
+    (b.msg ? '<div class="bk-msg">' + esc(b.msg) + "</div>" : "") +
+    '<div class="bk-when">' + esc(when) + (getQueue().some(function(x){ return x.id === b.id; }) ? ' · <span class="sync-tag">هيتزامن لاحقًا</span>' : "") + "</div>" +
+    '<div class="bk-actions">' +
+      '<button class="btn ok" data-act="confirm" data-id="' + esc(b.id) + '">تأكيد</button>' +
+      '<a class="btn wa" href="' + esc(waLink(b)) + '" target="_blank" rel="noopener" data-stop="1">واتساب</a>' +
+      '<button class="btn" data-act="attended" data-id="' + esc(b.id) + '">حضر</button>' +
+      '<button class="btn red" data-act="cancel" data-id="' + esc(b.id) + '">إلغاء</button>' +
+    "</div></article>";
+}
+function waLink(b){
+  var msg = "أهلاً " + (b.name || "") + "، بخصوص حجزك في " + (b.branch || "") +
+    (b.day ? " يوم " + b.day : "") + (b.time ? " الساعة " + b.time : "") +
+    " — د. كريم الشوربجي";
+  return "https://wa.me/" + intlPhone(b.phone) + "?text=" + encodeURIComponent(msg);
+}
+function renderBookings(){
+  renderChips();
+  var list = filtered();
+  $("bk-list").innerHTML = list.map(bkCard).join("");
+  $("bk-empty").hidden = list.length > 0;
+  $("bk-sub").textContent = S.lastSync ? "آخر تحديث: " + rel(S.lastSync) + " · " + S.bookings.length + " حجز محفوظ" : "كل حجز جاي من الموقع بيظهر هنا.";
+}
+function renderBanner(){
+  var el = $("bk-banner");
+  if (!S.netErr) { el.innerHTML = ""; return; }
+  var e = S.netErr;
+  if (e instanceof FsErr && e.status === 403) {
+    el.innerHTML = '<div class="notice warn" style="margin-bottom:12px">مش قادر أقرأ الحجوزات من Firebase (صلاحيات). فعّل قواعد الأمان من تبويب <b>الإعدادات</b> ← «نسخ القواعد» والصقها في Firebase Console.</div>';
+  } else if (e instanceof FsErr) {
+    el.innerHTML = '<div class="notice err" style="margin-bottom:12px">خطأ من Firebase: ' + esc(e.message || e.code || e.status) + "</div>";
+  } else {
+    el.innerHTML = '<div class="notice warn" style="margin-bottom:12px">مفيش نت دلوقتي — بتشوف آخر نسخة محفوظة على الجهاز، وأي تعديل هيتزامن لما النت يرجع.</div>';
+  }
+}
+function renderAll(){
+  renderBookings();
+  renderBanner();
+  if (S.view === "stats") renderStats();
+  if (S.view === "patients") renderPatients();
+}
+
+/* ---------------- render: patients ---------------- */
+function patients(){
+  var map = {};
+  S.bookings.forEach(function(b){
+    var key = intlPhone(b.phone) || ("n:" + (b.name || b.id));
+    if (!map[key]) map[key] = { key: key, name: b.name || "بدون اسم", phone: b.phone || "", items: [] };
+    map[key].items.push(b);
+    if (b.name) map[key].name = b.name;
+  });
+  return Object.keys(map).map(function(k){ return map[k]; })
+    .sort(function(a, b){ return (b.items[0].at || "").localeCompare(a.items[0].at || ""); });
+}
+function renderPatients(){
+  var q = S.ptq.toLowerCase();
+  var list = patients().filter(function(p){
+    return !q || (p.name + " " + p.phone).toLowerCase().indexOf(q) >= 0;
+  });
+  $("pt-list").innerHTML = list.map(function(p){
+    var last = p.items[0];
+    return '<div class="card pt" data-patient="' + esc(p.key) + '">' +
+      '<div class="pt-av">' + esc((p.name || "?").trim().charAt(0)) + "</div>" +
+      "<div><b>" + esc(p.name) + "</b><small>" + esc(p.phone) + " · " + p.items.length + " حجز · آخر زيارة: " +
+      esc(fmtDate(last.at)) + " — " + esc(last.branch || "") + "</small></div></div>";
+  }).join("");
+  $("pt-empty").hidden = list.length > 0;
+}
+
+/* ---------------- render: stats ---------------- */
+function renderStats(){
+  var today = dayKey();
+  var c = { pending: 0, confirmed: 0, attended: 0, cancelled: 0, today: 0 };
+  S.bookings.forEach(function(b){
+    var st = statusOf(b); c[st] = (c[st] || 0) + 1;
+    if (b.at && dayKey(b.at) === today) c.today++;
+  });
+  var items = [
+    ["s-today", c.today, "حجوزات النهاردة"], ["s-pending", c.pending, "مستني تأكيد"],
+    ["s-confirmed", c.confirmed, "متأكد"], ["s-attended", c.attended, "حضر"], ["s-cancelled", c.cancelled, "ملغي"]
+  ];
+  $("stat-grid").innerHTML = items.map(function(x){
+    var cls = x[0] === "s-today" ? "" : " " + x[0];
+    return '<div class="card stat' + cls + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></div>";
+  }).join("");
+
+  var days = [], max = 1;
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(); d.setDate(d.getDate() - i);
+    var k = dayKey(d), n = S.bookings.filter(function(b){ return b.at && dayKey(b.at) === k; }).length;
+    max = Math.max(max, n);
+    days.push({ k: k, n: n, label: ["حد","تن","تل","أر","خم","جم","سب"][d.getDay()] });
+  }
+  $("stat-bars").innerHTML = days.map(function(d){
+    var h = Math.round(d.n / max * 90);
+    return '<div class="bar" title="' + d.k + ": " + d.n + '"><i style="height:' + Math.max(h, 3) + 'px"></i><small>' + d.label + "</small></div>";
+  }).join("");
+
+  $("stat-branches").innerHTML = "<tr><th>الفرع</th><th>حجوزات</th><th>جديد</th><th>حضر</th></tr>" +
+    BRANCHES.map(function(br){
+      var items2 = S.bookings.filter(function(b){ return (b.branchId || "") === br.id || (!b.branchId && b.branch === br.name); });
+      var pend = items2.filter(function(b){ return statusOf(b) === "pending"; }).length;
+      var att = items2.filter(function(b){ return statusOf(b) === "attended"; }).length;
+      return "<tr><td>" + esc(br.name) + "</td><td>" + items2.length + "</td><td>" + pend + "</td><td>" + att + "</td></tr>";
+    }).join("");
+}
+
+/* ---------------- render: settings ---------------- */
+function rulesText(){
+  var email = (S.auth && S.auth.email) || "your-email@gmail.com";
+  return [
+    "rules_version = '2';",
+    "service cloud.firestore {",
+    "  match /databases/{database}/documents {",
+    "    match /bookings/{docId} {",
+    "      allow create: if true;",
+    "      allow read, update, delete: if request.auth != null",
+    "        && request.auth.token.email.lower() == '" + email.toLowerCase() + "';",
+    "    }",
+    "  }",
+    "}"
+  ].join("\n");
+}
+function renderSettings(){
+  $("set-email").textContent = (S.auth && S.auth.email) || "—";
+  $("set-project").textContent = CFG.project;
+  $("rules-pre").textContent = rulesText();
+  $("cache-info").textContent = "محفوظ محليًا: " + S.bookings.length + " حجز · آخر مزامنة: " + (S.lastSync ? fmtDate(S.lastSync) : "—");
+  $("set-version").textContent = "بناء " + new Date().toISOString().slice(0, 10);
+}
+
+/* ---------------- actions ---------------- */
+async function setStatus(id, status, extra){
+  var b = S.bookings.filter(function(x){ return x.id === id; })[0];
+  if (!b) return;
+  var prev = { status: b.status, statusAt: b.statusAt };
+  var patch = Object.assign({ status: status, statusAt: new Date().toISOString() }, extra || {});
+  b.status = status; b.statusAt = patch.statusAt;
+  if (extra) Object.keys(extra).forEach(function(k){ b[k] = extra[k]; });
+  renderAll();
+  try {
+    await fsPatch(id, patch);
+    toast("اتحفظ ✓ " + (ST[status] ? ST[status].label : status));
+  } catch(e) {
+    if (e instanceof FsErr && e.status < 500 && e.status !== 401) {
+      b.status = prev.status; b.statusAt = prev.statusAt;
+      toast("محتاج صلاحية تعديل في Firebase — راجع الإعدادات");
+      renderBanner();
+    } else {
+      queuePatch(id, patch);
+      toast("مفيش نت — هيتزامن لما يرجع");
+    }
+    renderAll();
+  }
+}
+function openSheet(id){
+  var b = S.bookings.filter(function(x){ return x.id === id; })[0];
+  if (!b) return;
+  var st = statusOf(b), s = ST[st];
+  var bid = b.branchId || "";
+  $("sheet-in").innerHTML =
+    '<div class="grab"></div>' +
+    '<div class="row"><h2>' + esc(b.name || "بدون اسم") + '</h2><span class="spacer"></span><span class="badge ' + s.cls + '">' + s.label + "</span></div>" +
+    '<div class="bk-phone" style="margin:2px 0 10px">' + esc(b.phone || "") + "</div>" +
+    '<dl class="kv">' +
+      "<dt>الفرع</dt><dd>" + esc(b.branch || branchName(bid) || "—") + "</dd>" +
+      "<dt>اليوم</dt><dd>" + esc(b.day || "—") + "</dd>" +
+      "<dt>الساعة</dt><dd>" + esc(b.time || "—") + "</dd>" +
+      "<dt>الخدمة</dt><dd>" + esc(b.service || "—") + "</dd>" +
+      "<dt>وصل من</dt><dd>" + esc(b.page || "—") + "</dd>" +
+      "<dt>وقت الحجز</dt><dd>" + esc(fmtDate(b.at)) + "</dd>" +
+    "</dl>" +
+    (b.msg ? '<div class="sheet-msg">' + esc(b.msg) + "</div>" : "") +
+    '<div class="field" style="margin-top:12px"><label for="sh-note">ملاحظة العيادة (تتحفظ على Firebase)</label>' +
+      '<textarea class="inp note-area" id="sh-note">' + esc(b.clinicNote || "") + "</textarea>" +
+      '<div class="row" style="margin-top:6px"><button class="btn" data-note-save="' + esc(b.id) + '">حفظ الملاحظة</button></div></div>' +
+    '<div class="sheet-actions">' +
+      '<a class="btn wa" href="' + esc(waLink(b)) + '" target="_blank" rel="noopener">واتساب</a>' +
+      '<button class="btn ok" data-sheet-act="confirmed" data-id="' + esc(b.id) + '">تأكيد</button>' +
+      '<button class="btn" data-sheet-act="attended" data-id="' + esc(b.id) + '">حضر</button>' +
+      '<button class="btn" data-sheet-act="noshow" data-id="' + esc(b.id) + '">مجاش</button>' +
+      '<button class="btn red" data-sheet-act="cancelled" data-id="' + esc(b.id) + '">إلغاء</button>' +
+      '<button class="btn ghost" data-sheet-act="pending" data-id="' + esc(b.id) + '">رجّع لجديد</button>' +
+    "</div>";
+  $("sheet-bg").classList.add("on");
+  $("sheet").classList.add("on");
+}
+function closeSheet(){
+  $("sheet-bg").classList.remove("on");
+  $("sheet").classList.remove("on");
+}
+
+/* ---------------- events ---------------- */
+function bind(){
+  // auth
+  $("btn-login").addEventListener("click", doAuth.bind(null, false));
+  $("btn-signup").addEventListener("click", doAuth.bind(null, true));
+  $("a-pass").addEventListener("keydown", function(e){ if (e.key === "Enter") doAuth(false); });
+  $("btn-logout").addEventListener("click", signOutLocal);
+  $("btn-refresh").addEventListener("click", function(){ sync({ toast: true }); if (S.view === "settings") renderSettings(); });
+
+  // tabs
+  $("tabs").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-tab]");
+    if (b) go(b.getAttribute("data-tab"));
+  });
+
+  // filters
+  $("chips-status").addEventListener("click", function(e){ var b = e.target.closest("[data-st]"); if (b){ S.st = b.getAttribute("data-st"); renderBookings(); } });
+  $("chips-when").addEventListener("click", function(e){ var b = e.target.closest("[data-when]"); if (b){ S.when = b.getAttribute("data-when"); renderBookings(); } });
+  $("chips-branch").addEventListener("click", function(e){ var b = e.target.closest("[data-branch]"); if (b){ S.branch = b.getAttribute("data-branch"); renderBookings(); } });
+  $("bk-search").addEventListener("input", function(){ S.q = this.value.trim(); renderBookings(); });
+  $("pt-search").addEventListener("input", function(){ S.ptq = this.value.trim(); renderPatients(); });
+
+  // booking list actions
+  $("bk-list").addEventListener("click", function(e){
+    var act = e.target.closest("[data-act]");
+    if (act) {
+      e.stopPropagation();
+      var id = act.getAttribute("data-id");
+      if (act.getAttribute("data-act") === "confirm") setStatus(id, "confirmed");
+      if (act.getAttribute("data-act") === "attended") setStatus(id, "attended");
+      if (act.getAttribute("data-act") === "cancel") setStatus(id, "cancelled");
+      return;
+    }
+    if (e.target.closest("a[data-stop]")) return;
+    var card = e.target.closest("[data-open]");
+    if (card) openSheet(card.getAttribute("data-open"));
+  });
+  $("pt-list").addEventListener("click", function(e){
+    var p = e.target.closest("[data-patient]");
+    if (!p) return;
+    var pt = patients().filter(function(x){ return x.key === p.getAttribute("data-patient"); })[0];
+    if (pt && pt.items[0]) { go("bookings"); openSheet(pt.items[0].id); }
+  });
+  $("sheet-bg").addEventListener("click", closeSheet);
+  $("sheet").addEventListener("click", function(e){
+    var a = e.target.closest("[data-sheet-act]");
+    if (a) {
+      var id = a.getAttribute("data-id"), st = a.getAttribute("data-sheet-act");
+      setStatus(id, st).then(function(){ closeSheet(); });
+      return;
+    }
+    var ns = e.target.closest("[data-note-save]");
+    if (ns) {
+      var nid = ns.getAttribute("data-note-save");
+      var note = $("sh-note").value.trim();
+      var b = S.bookings.filter(function(x){ return x.id === nid; })[0];
+      if (b) b.clinicNote = note;
+      fsPatch(nid, { clinicNote: note }).then(function(){ toast("الملاحظة اتحفظت ✓"); })
+        .catch(function(){ queuePatch(nid, { clinicNote: note }); toast("هتتزامن لما النت يرجع"); });
+    }
+  });
+  $("btn-copy-rules").addEventListener("click", function(){
+    var t = rulesText();
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast("اتنسخت ✓"); }, fallback);
+    else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand("copy"); toast("اتنسخت ✓"); } catch(e){ toast("انسخها يدوي من الصندوق"); }
+      ta.remove();
+    }
+  });
+  $("btn-export").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), bookings: S.bookings }, null, 1)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "karim-os-bookings-" + dayKey() + ".json";
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  });
+  $("btn-clearcache").addEventListener("click", function(){
+    try { localStorage.removeItem(CACHE_KEY); localStorage.removeItem(CACHE_AT); } catch(e){}
+    S.bookings = []; S.lastSync = 0;
+    renderAll(); renderSettings();
+    toast("الكاش اتمسح — هيعيد المزامنة");
+    sync();
+  });
+
+  // visibility + network
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && S.auth) sync(); });
+  window.addEventListener("online", function(){ if (S.auth) sync(); });
+  window.addEventListener("focus", function(){ if (S.auth) sync(); });
+}
+async function doAuth(isSignup){
+  var email = $("a-email").value.trim(), pass = $("a-pass").value;
+  var msg = $("auth-msg");
+  msg.className = "auth-msg";
+  if (!email || !pass) { msg.textContent = "اكتب الإيميل وكلمة السر."; msg.classList.add("err"); return; }
+  $("btn-login").disabled = $("btn-signup").disabled = true;
+  msg.innerHTML = '<span class="spin"></span> جاري…';
+  try {
+    if (isSignup) await signUp(email, pass); else await signIn(email, pass);
+    msg.textContent = "أهلاً بيك ✓"; msg.classList.add("ok");
+    showApp();
+  } catch(e) {
+    msg.textContent = e.message || String(e); msg.classList.add("err");
+  } finally {
+    $("btn-login").disabled = $("btn-signup").disabled = false;
+  }
+}
+
+/* ---------------- boot ---------------- */
+function boot(){
+  bind();
+  if (loadAuth()) { showApp(); }
+  else { showAuth(); }
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+  setInterval(function(){ if (S.auth && !document.hidden) sync(); }, 45000);
+}
+document.addEventListener("DOMContentLoaded", boot);
+</script>
+</body>
+</html>

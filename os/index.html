@@ -1260,6 +1260,73 @@ async function saveNewBooking(){
     if (btn) { btn.disabled = false; btn.textContent = "حفظ الحجز"; }
   }
 }
+/* ---------------- laser quick protocol ---------------- */
+function laserGuideFor(type){
+  if (type <= 3) return { label: "نوع I–III", skin: "بشرة فاتحة", device: "Alexandrite 755 nm", pulse: "20–30 ms (نبضة قصيرة)", fluence: "Fluence عالية", cls: "ok" };
+  if (type <= 5) return { label: "نوع IV–V", skin: "بشرة داكنة", device: "Nd:YAG 1064 nm", pulse: "30–50 ms (نبضة أطول)", fluence: "Fluence أقل", cls: "warn" };
+  return { label: "نوع VI", skin: "داكنة جدًا", device: "Nd:YAG 1064 nm", pulse: "أطول مدة ممكنة", fluence: "أقل طاقة — بتقييم د. كريم", cls: "bad" };
+}
+function openLaserTool(){
+  openSheet(
+    '<div class="row"><h2>بروتوكول الليزر السريع</h2><span class="spacer"></span><span class="path-chip p-laser">ليزر</span></div>' +
+    '<p class="sub" style="margin:4px 0 12px">مرجع سريع من ملف البارامترات الخاص بالدكتور — البارامترات النهائية والقرار الطبي للدكتور.</p>' +
+    '<div class="field"><label for="lt-fitz">نوع البشرة (Fitzpatrick)</label><select class="inp" id="lt-fitz">' +
+      [1,2,3,4,5,6].map(function(n){ return '<option value="' + n + '">نوع ' + ["I","II","III","IV","V","VI"][n-1] + "</option>"; }).join("") +
+    "</select></div>" +
+    '<div id="lt-body"></div>' +
+    '<div class="field" style="margin-top:10px"><label>بنود الأمان الأحمر الخمسة</label>' +
+      ["حمل / رضاعة اتأكد", "Isotretinoin / أدوية تحسس ضوئي", "التعرض للشمس / Tan حديث", "نظارات حماية العين", "نوع البشرة اتفحص"].map(function(x){
+        return '<label style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:.84rem"><input type="checkbox" class="lt-chk" style="width:18px;height:18px;accent-color:var(--ok)"> ' + esc(x) + "</label>";
+      }).join("") +
+    "</div>" +
+    '<div class="notice warn" id="lt-status" style="margin-top:10px">أمان أحمر: لسه ناقص بنود.</div>' +
+    '<div class="sheet-actions"><button class="btn" id="lt-print">طباعة ورقة الجلسة</button></div>'
+  );
+  renderLaserGuide();
+  $("lt-fitz").addEventListener("change", renderLaserGuide);
+  Array.prototype.forEach.call(document.querySelectorAll(".lt-chk"), function(c){ c.addEventListener("change", updateLaserStatus); });
+  $("lt-print").addEventListener("click", printLaserSheet);
+}
+function renderLaserGuide(){
+  var type = +($("lt-fitz").value || 1);
+  var g = laserGuideFor(type);
+  $("lt-body").innerHTML =
+    '<div class="card" style="padding:12px;box-shadow:none">' +
+      '<div class="row"><span class="badge st-' + (g.cls === "ok" ? "attended" : g.cls === "warn" ? "pending" : "cancelled") + '">' + esc(g.label) + '</span><span class="sub" style="margin:0">' + esc(g.skin) + "</span></div>" +
+      '<dl class="kv" style="margin:10px 0 0"><dt>الجهاز</dt><dd>' + esc(g.device) + "</dd>" +
+      "<dt>النبضة</dt><dd>" + esc(g.pulse) + "</dd><dt>الطاقة</dt><dd>" + esc(g.fluence) + "</dd></dl></div>" +
+    '<ul style="font-size:.78rem;color:var(--muted);line-height:1.9;padding-inline-start:18px;margin:10px 0 0">' +
+      "<li>كل ما البشرة أغمق (IV–V): قلل Fluence وزد مدة النبضة عشان البشرة تبرد.</li>" +
+      "<li>الشعر السميك الغامق جدًا: ابدأ Fluence أقل عشان مفيش انفجار حراري في البصيلة.</li>" +
+      "<li>الشعر الوبري/الفاتح: محتاج Fluence أعلى.</li>" +
+      "<li>مناطق عالية الكثافة (إبط/لحية): ابدأ Fluence أقل.</li>" +
+    "</ul>";
+}
+function updateLaserStatus(){
+  var all = document.querySelectorAll(".lt-chk").length, on = document.querySelectorAll(".lt-chk:checked").length;
+  var el = $("lt-status");
+  if (!el) return;
+  if (on === all) { el.className = "notice ok"; el.textContent = "أمان أحمر مكتمل ✓ — راجع بروتوكول الجلسة قبل البدء."; }
+  else { el.className = "notice warn"; el.textContent = "أمان أحمر: لسه ناقص " + (all - on) + " بنود."; }
+}
+function printLaserSheet(){
+  var type = +($("lt-fitz").value || 1);
+  var g = laserGuideFor(type);
+  var ft = ["I","II","III","IV","V","VI"][type - 1];
+  var area = $("print-area");
+  area.innerHTML = '<h3 style="margin:0 0 8px;font-family:Tahoma">ورقة جلسة ليزر — Fitzpatrick ' + ft + "</h3>" +
+    '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
+    [["الجهاز/الموديل", g.device], ["الطول الموجي", g.device.replace(/[^0-9]/g, "") + " nm"], ["Spot Size", ""], ["Fluence (J/cm²)", ""], ["Pulse Duration", g.pulse], ["المنطقة", ""], ["عدد النبضات", ""], ["استجابة الجلد", ""]]
+      .map(function(r){ return '<tr><td style="border:1px solid #999;padding:6px;width:30%;font-weight:700">' + r[0] + '</td><td style="border:1px solid #999;padding:6px">' + r[1] + "</td></tr>"; }).join("") +
+    "</table>" +
+    '<div style="margin-top:10px;font-size:12px;line-height:2">أمان أحمر: ☐ حمل/رضاعة &nbsp; ☐ Isotretinoin/تحسس ضوئي &nbsp; ☐ Tan حديث &nbsp; ☐ نظارات العين &nbsp; ☐ نوع البشرة<br>توقيع الأخصائية: ____________ &nbsp;&nbsp; اعتماد د. كريم: ____________</div>';
+  var dash = $("page-dash");
+  var had = dash.classList.contains("print-me");
+  dash.classList.remove("print-me");
+  window.print();
+  setTimeout(function(){ if (had) dash.classList.add("print-me"); area.innerHTML = ""; }, 800);
+}
+
 function openBookingSheet(id){
   var b = S.bookings.filter(function(x){ return x.id === id; })[0];
   if (!b) return;
@@ -1286,6 +1353,7 @@ function openBookingSheet(id){
         '<input class="inp" id="sh-pkg-total" inputmode="numeric" placeholder="إجمالي الجلسات" value="' + (total || "") + '" style="width:120px">' +
         '<input class="inp" id="sh-pkg-used" inputmode="numeric" placeholder="المستخدم" value="' + (used || "") + '" style="width:120px">' +
         '<button class="btn" data-pkg="' + esc(b.id) + '">+ جلسة استُخدمت</button>' +
+        '<button class="btn ghost" data-laser-tool="1">بروتوكول الليزر</button>' +
       "</div>" +
       (total ? '<div class="pkg-bar"><i style="width:' + Math.round(Math.min(1, used / total) * 100) + '%"></i></div>' +
         '<div class="sub" style="margin:0">متبقي ' + pkgLeft(b) + " من " + total + " جلسة</div>" : "") +
@@ -1496,6 +1564,7 @@ function bind(){
       patchBooking(pkgId, { packageUsed: String(usd) }).then(function(){ openBookingSheet(pkgId); });
       return;
     }
+    if (e.target.closest("[data-laser-tool]")) { openLaserTool(); return; }
     var pd = e.target.closest("[data-paid]");
     if (pd) {
       var pid = pd.getAttribute("data-paid");

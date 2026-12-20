@@ -1,0 +1,24 @@
+/* Accent palettes layered over the base gold theme.
+   Applied via <html data-accent="teal|rose"> (gold = default, attribute absent). */
+:root[data-accent="teal"]{
+  --gold:#2F6F65; --gold-soft:#E1EFEC; --fill:#A9C7C0; --hero-gold:#A9C7C0;
+  --on-gold:#FFFFFF;
+}
+:root[data-accent="rose"]{
+  --gold:#8F5464; --gold-soft:#F4E7EA; --fill:#D8B4BE; --hero-gold:#D8B4BE;
+  --on-gold:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-accent="teal"]:not([data-theme="light"]){
+    --gold:#8FC7BC; --gold-soft:#172B27; --fill:#8FC7BC; --hero-gold:#8FC7BC; --on-gold:#10201C;
+  }
+  :root[data-accent="rose"]:not([data-theme="light"]){
+    --gold:#D8A9B5; --gold-soft:#2C1F23; --fill:#D8A9B5; --hero-gold:#D8A9B5; --on-gold:#221418;
+  }
+}
+:root[data-theme="dark"][data-accent="teal"]{
+  --gold:#8FC7BC; --gold-soft:#172B27; --fill:#8FC7BC; --hero-gold:#8FC7BC; --on-gold:#10201C;
+}
+:root[data-theme="dark"][data-accent="rose"]{
+  --gold:#D8A9B5; --gold-soft:#2C1F23; --fill:#D8A9B5; --hero-gold:#D8A9B5; --on-gold:#221418;
+}

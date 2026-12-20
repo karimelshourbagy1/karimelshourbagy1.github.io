@@ -1,5 +1,5 @@
 /* Karim OS Clinic — offline shell */
-var CACHE = "kos-clinic-v4";
+var CACHE = "kos-clinic-v5";
 var ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
 
 self.addEventListener("install", function (e) {

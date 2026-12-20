@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مؤشرات الأداء الشهرية — عيادة د. كريم الشوربجي</title>
+<meta name="theme-color" content="#0f3d4c">
+<style>
+:root{
+  --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --bg:#f1f5f9; --card:#fff; --soft:#f8fafc;
+  --primary:#0f3d4c; --teal:#0d9488; --amber:#d97706; --red:#dc2626; --green:#059669; --blue:#2563eb;
+  --amber-bg:#fffbeb; --red-bg:#fef2f2; --green-bg:#ecfdf5; --blue-bg:#eff6ff;
+}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.ltr{direction:ltr;unicode-bidi:isolate;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+header.top{position:sticky;top:0;z-index:50;background:var(--primary);color:#fff;padding:12px 20px;box-shadow:0 2px 10px rgba(15,23,42,.22)}
+.top-in{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:17px;font-weight:800}
+.top p{margin:2px 0 0;font-size:12px;color:#cbd5e1}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;padding:7px 13px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.2)}
+.btn.primary{background:var(--teal);border-color:var(--teal)}
+.btn.light{background:#fff;color:var(--primary);border-color:#fff}
+.wrap{max-width:1400px;margin:18px auto 34px;padding:0 16px;display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
+@media(max-width:1120px){.wrap{grid-template-columns:1fr}.side{position:static;max-height:none}}
+.side{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow-y:auto;background:var(--card);border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 1px 4px rgba(15,23,42,.08)}
+.side-h{background:var(--soft);border-bottom:1px solid #e2e8f0;padding:11px 14px;display:flex;justify-content:space-between;align-items:center}
+.side-h h2{margin:0;font-size:14px;color:var(--primary);font-weight:800}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--green-bg);color:var(--green);font-weight:700}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px 14px;border-bottom:1px solid #e2e8f0}
+.field{display:flex;flex-direction:column;gap:3px}
+.field.full{grid-column:1/-1}
+.field label{font-size:11.3px;font-weight:700;color:#334155;line-height:1.3}
+.field input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px;font-weight:600;background:#fff;color:var(--ink)}
+.field input[type=number]{direction:ltr;text-align:left}
+.field input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(13,148,136,.16)}
+details{border-bottom:1px solid #e2e8f0}
+summary{list-style:none;cursor:pointer;padding:10px 14px;font-size:13px;font-weight:800;color:var(--primary);background:var(--soft);display:flex;justify-content:space-between;align-items:center;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▾";font-size:12px;color:var(--muted)}
+details:not([open]) summary::after{content:"◂"}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px 14px}
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--card);border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 1px 4px rgba(15,23,42,.08);overflow:hidden}
+.panel-h{padding:11px 14px;background:var(--soft);border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:800;color:var(--primary)}
+.alerts{display:flex;flex-direction:column;gap:7px}
+.alert{border-radius:8px;padding:9px 13px;font-size:12.5px;font-weight:700;border-right:4px solid;line-height:1.5}
+.alert.ok{background:var(--green-bg);color:#065f46;border-color:var(--green)}
+.alert.warn{background:var(--amber-bg);color:#92400e;border-color:var(--amber)}
+.alert.bad{background:var(--red-bg);color:#991b1b;border-color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:1320px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--card);border:1px solid #e2e8f0;border-top:3px solid var(--primary);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.kpi.ok{border-top-color:var(--green)}.kpi.warn{border-top-color:var(--amber)}.kpi.bad{border-top-color:var(--red)}
+.kpi .top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+.kpi .lbl{font-size:12px;font-weight:700;color:var(--muted)}
+.kpi .val{font-size:23px;font-weight:800;direction:ltr;text-align:right;line-height:1.2}
+.kpi .sub{font-size:11px;color:var(--muted);line-height:1.35}
+.badge{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.badge.ok{background:var(--green-bg);color:var(--green)}
+.badge.warn{background:var(--amber-bg);color:var(--amber)}
+.badge.bad{background:var(--red-bg);color:var(--red)}
+.badge.neutral{background:#e2e8f0;color:#334155}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border-bottom:1px solid #e2e8f0;padding:8px 10px;text-align:right;vertical-align:middle}
+th{background:var(--soft);color:var(--primary);font-weight:800;font-size:12px;white-space:nowrap}
+td.num{direction:ltr;text-align:left;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.tbl-wrap{overflow-x:auto;padding:12px 14px 14px}
+.foot{font-size:11.2px;color:var(--muted);text-align:center;padding:6px 12px}
+@media print{
+  body{background:#fff}
+  .top,.side,.no-print{display:none!important}
+  .wrap{display:block;max-width:100%;margin:0;padding:0 8mm}
+  .panel,.kpi{box-shadow:none;break-inside:avoid}
+  .kpis{grid-template-columns:repeat(4,1fr);gap:8px}
+  .kpi .val{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<header class="top no-print">
+  <div class="top-in">
+    <div>
+      <h1>لوحة مؤشرات الأداء الشهرية</h1>
+      <p>عيادة د. كريم الشوربجي | الجلدية والتناسلية والذكورة والليزر والتجميل — بتشتغل محليًا بدون إنترنت</p>
+    </div>
+    <div class="btns">
+      <button class="btn primary" id="btnCsv">تصدير CSV (Excel)</button>
+      <button class="btn" id="btnJson">حفظ نسخة JSON</button>
+      <button class="btn" id="btnImport">استيراد JSON</button>
+      <input type="file" id="fileJson" accept=".json,application/json" hidden>
+      <button class="btn light" id="btnPrint">طباعة / PDF</button>
+      <button class="btn" id="btnReset">استعادة المثال</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <aside class="side no-print">
+    <div class="side-h"><h2>مدخلات الشهر</h2><span class="pill" id="saveStatus">محفوظ محليًا</span></div>
+    <div class="meta">
+      <div class="field"><label for="metaMonth">الشهر المالي</label><input type="month" id="metaMonth" class="ltr" value="2026-12"></div>
+      <div class="field"><label for="metaBranch">الفرع</label><input type="text" id="metaBranch" value="الفرع الرئيسي"></div>
+      <div class="field full"><label for="metaNotes">ملاحظة / قرار الشهر</label><input type="text" id="metaNotes" placeholder="مثال: تشغيل مستقر مع بدء متابعة تجديد الباقات"></div>
+    </div>
+
+    <details open>
+      <summary>1. الإيرادات وباقات الليزر والمؤجل</summary>
+      <div class="fields">
+        <div class="field"><label for="dermVisits">كشوف جلدية/ذكورة مكتملة</label><input type="number" id="dermVisits" min="0" value="150"></div>
+        <div class="field"><label for="dermAvgPrice">متوسط سعر الكشف (ج.م)</label><input type="number" id="dermAvgPrice" min="0" value="600"></div>
+        <div class="field"><label for="aestheticsVisits">زيارات حقن وتجميل</label><input type="number" id="aestheticsVisits" min="0" value="0"></div>
+        <div class="field"><label for="aestheticsAvgPrice">متوسط سعرها (ج.م)</label><input type="number" id="aestheticsAvgPrice" min="0" value="2500"></div>
+        <div class="field"><label for="openingDeferred">رصيد مؤجل افتتاحي</label><input type="number" id="openingDeferred" min="0" value="0"></div>
+        <div class="field"><label for="newPackagesSold">باقات ليزر جديدة</label><input type="number" id="newPackagesSold" min="0" value="20"></div>
+        <div class="field"><label for="sessionsPerPackage">جلسات الباقة</label><input type="number" id="sessionsPerPackage" min="1" value="6"></div>
+        <div class="field"><label for="pricePerSession">سعر الجلسة (ج.م)</label><input type="number" id="pricePerSession" min="0" value="1000"></div>
+        <div class="field"><label for="sessionsExecuted">جلسات منفَّذة فعليًا</label><input type="number" id="sessionsExecuted" min="0" value="45"></div>
+        <div class="field"><label for="refundReversals">استردادات باقات (ج.م)</label><input type="number" id="refundReversals" min="0" value="0"></div>
+        <div class="field full"><label for="expiredBreakage">أرصدة منتهية معترف بها (ج.م)</label><input type="number" id="expiredBreakage" min="0" value="0"></div>
+      </div>
+    </details>
+
+    <details open>
+      <summary>2. الغياب والطابور والرضا</summary>
+      <div class="fields">
+        <div class="field"><label for="noShowCount">حالات الغياب (No-Show)</label><input type="number" id="noShowCount" min="0" value="16"></div>
+        <div class="field"><label for="pendingConfirmedCount">مواعيد مؤكدة متبقية</label><input type="number" id="pendingConfirmedCount" min="0" value="0"></div>
+        <div class="field"><label for="avgWaitMin">متوسط انتظار الصالة (دقيقة)</label><input type="number" id="avgWaitMin" min="0" value="14"></div>
+        <div class="field"><label for="instapayMedianMin">وسيط اعتماد InstaPay (دقيقة)</label><input type="number" id="instapayMedianMin" min="0" value="35"></div>
+        <div class="field"><label for="waitlistOffered">عروض قائمة الانتظار مُرسلة</label><input type="number" id="waitlistOffered" min="0" value="18"></div>
+        <div class="field"><label for="waitlistAccepted">عروض مقبولة</label><input type="number" id="waitlistAccepted" min="0" value="7"></div>
+        <div class="field"><label for="teleconsultCompleted">استشارات أونلاين مكتملة</label><input type="number" id="teleconsultCompleted" min="0" value="25"></div>
+        <div class="field"><label for="teleconsultConverted">تحوّلت لزيارة</label><input type="number" id="teleconsultConverted" min="0" value="8"></div>
+        <div class="field"><label for="npsPromotersPct">مؤيدون 9–10 (%)</label><input type="number" id="npsPromotersPct" min="0" max="100" value="72"></div>
+        <div class="field"><label for="npsDetractorsPct">غير راضين 0–6 (%)</label><input type="number" id="npsDetractorsPct" min="0" max="100" value="10"></div>
+        <div class="field full"><label for="privacyIncidents">حوادث / مخالفات خصوصية</label><input type="number" id="privacyIncidents" min="0" value="0"></div>
+      </div>
+    </details>
+
+    <details open>
+      <summary>3. الليزر والنبضات والتجديد</summary>
+      <div class="fields">
+        <div class="field"><label for="deviceAvailableHours">ساعات الجهاز المتاحة</label><input type="number" id="deviceAvailableHours" min="0" value="180"></div>
+        <div class="field"><label for="deviceBookedMinutes">دقائق الجلسات + التعقيم</label><input type="number" id="deviceBookedMinutes" min="0" value="7560"></div>
+        <div class="field"><label for="meterShotsTotal">استهلاك العداد (نبضة)</label><input type="number" id="meterShotsTotal" min="0" value="42000"></div>
+        <div class="field"><label for="loggedSessionShots">نبضات الجلسات المسجلة</label><input type="number" id="loggedSessionShots" min="0" value="39500"></div>
+        <div class="field"><label for="calibrationShots">نبضات المعايرة/Warm-up</label><input type="number" id="calibrationShots" min="0" value="1200"></div>
+        <div class="field"><label for="packagesFinished">باقات منتهية</label><input type="number" id="packagesFinished" min="0" value="12"></div>
+        <div class="field"><label for="packagesRenewed">باقات مجددة (60 يومًا)</label><input type="number" id="packagesRenewed" min="0" value="6"></div>
+      </div>
+    </details>
+
+    <details open>
+      <summary>4. التكاليف والربحية</summary>
+      <div class="fields">
+        <div class="field"><label for="scheduledDoctorHours">ساعات الطبيب المجدولة</label><input type="number" id="scheduledDoctorHours" min="0" value="120"></div>
+        <div class="field"><label for="consumablesCost">مستهلكات وحقن (ج.م)</label><input type="number" id="consumablesCost" min="0" value="18000"></div>
+        <div class="field"><label for="commissionsCost">عمولات الأطباء (ج.م)</label><input type="number" id="commissionsCost" min="0" value="22000"></div>
+        <div class="field"><label for="fixedOpex">مصاريف ثابتة شهرية (ج.م)</label><input type="number" id="fixedOpex" min="0" value="45000"></div>
+      </div>
+    </details>
+  </aside>
+
+  <section class="main">
+    <div class="alerts" id="alerts"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="panel">
+      <div class="panel-h">جدول المؤشرات التفصيلي (نفس أرقام تصدير CSV)</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:26%">المؤشر</th><th style="width:15%">القيمة</th><th style="width:15%">النطاق الإرشادي</th><th style="width:11%">الحالة</th><th>دلالة تشغيلية</th></tr></thead>
+          <tbody id="tbl"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="foot">
+      كل الأرقام بتتحفظ محليًا في المتصفح فقط. للمقارنة بين الشهور: احفظ JSON لكل شهر. النطاقات الإرشادية تشغيلية وبتتمعايرة حسب حجم العيادة.
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "clinic_os_kpis_v1";
+  var DEFAULTS = {
+    metaMonth: "2026-12", metaBranch: "الفرع الرئيسي", metaNotes: "نموذج توضيحي مطابق لمثال المواصفة.",
+    dermVisits: 150, dermAvgPrice: 600, aestheticsVisits: 0, aestheticsAvgPrice: 2500,
+    openingDeferred: 0, newPackagesSold: 20, sessionsPerPackage: 6, pricePerSession: 1000,
+    sessionsExecuted: 45, refundReversals: 0, expiredBreakage: 0,
+    noShowCount: 16, pendingConfirmedCount: 0, avgWaitMin: 14, instapayMedianMin: 35,
+    waitlistOffered: 18, waitlistAccepted: 7, teleconsultCompleted: 25, teleconsultConverted: 8,
+    npsPromotersPct: 72, npsDetractorsPct: 10, privacyIncidents: 0,
+    deviceAvailableHours: 180, deviceBookedMinutes: 7560, meterShotsTotal: 42000,
+    loggedSessionShots: 39500, calibrationShots: 1200, packagesFinished: 12, packagesRenewed: 6,
+    scheduledDoctorHours: 120, consumablesCost: 18000, commissionsCost: 22000, fixedOpex: 45000
+  };
+  var TEXT = ["metaMonth", "metaBranch", "metaNotes"];
+  var NUM = Object.keys(DEFAULTS).filter(function(k){ return TEXT.indexOf(k) < 0; });
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(v, d){
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    return Number(v).toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  };
+  var egp = function(v){ return (v === null || !isFinite(v)) ? "—" : fmt(v) + " EGP"; };
+  var pct = function(v, d){ return (v === null || !isFinite(v)) ? "—" : fmt(v, d === undefined ? 1 : d) + "%"; };
+  var div = function(a, b){ return b > 0 ? a / b : null; };
+  var pdiv = function(a, b){ return b > 0 ? a / b * 100 : null; };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]; }); };
+
+  function readForm(){
+    var s = {};
+    TEXT.forEach(function(k){ s[k] = String($(k).value || "").trim(); });
+    NUM.forEach(function(k){ var v = parseFloat($(k).value); s[k] = (isFinite(v) && v >= 0) ? v : 0; });
+    if (s.sessionsPerPackage < 1) s.sessionsPerPackage = 1;
+    return s;
+  }
+  function writeForm(s){
+    TEXT.forEach(function(k){ $(k).value = typeof s[k] === "string" ? s[k] : DEFAULTS[k]; });
+    NUM.forEach(function(k){ var v = Number(s[k]); $(k).value = (isFinite(v) && v >= 0) ? v : DEFAULTS[k]; });
+  }
+  function save(s){ try { localStorage.setItem(KEY, JSON.stringify(s)); $("saveStatus").textContent = "محفوظ محليًا"; } catch(e){ $("saveStatus").textContent = "حفظ الجلسة فقط"; } }
+  function load(){ try { var raw = localStorage.getItem(KEY); return raw ? Object.assign({}, DEFAULTS, JSON.parse(raw)) : Object.assign({}, DEFAULTS); } catch(e){ return Object.assign({}, DEFAULTS); } }
+
+  function calc(s){
+    var m = {};
+    m.dermRev = s.dermVisits * s.dermAvgPrice;
+    m.aesRev = s.aestheticsVisits * s.aestheticsAvgPrice;
+    m.deferredAdded = s.newPackagesSold * s.sessionsPerPackage * s.pricePerSession;
+    m.pkgRecognized = s.sessionsExecuted * s.pricePerSession;
+    m.endingDeferred = s.openingDeferred + m.deferredAdded - m.pkgRecognized - s.refundReversals - s.expiredBreakage;
+    m.cash = m.dermRev + m.aesRev + m.deferredAdded - s.refundReversals;
+    m.recognized = m.dermRev + m.aesRev + m.pkgRecognized + s.expiredBreakage;
+    m.deferredRatio = pdiv(m.endingDeferred, m.recognized);
+    m.completed = s.dermVisits + s.aestheticsVisits + s.sessionsExecuted;
+    m.expected = m.completed + s.pendingConfirmedCount + s.noShowCount;
+    m.noShow = pdiv(s.noShowCount, m.expected);
+    m.waitlist = pdiv(s.waitlistAccepted, s.waitlistOffered);
+    m.tele = pdiv(s.teleconsultConverted, s.teleconsultCompleted);
+    m.nps = s.npsPromotersPct - s.npsDetractorsPct;
+    m.util = pdiv(s.deviceBookedMinutes, s.deviceAvailableHours * 60);
+    m.accounted = s.loggedSessionShots + s.calibrationShots;
+    m.shotDiff = s.meterShotsTotal - m.accounted;
+    m.shotVar = pdiv(Math.abs(m.shotDiff), s.meterShotsTotal);
+    m.renewal = pdiv(s.packagesRenewed, s.packagesFinished);
+    m.arpv = div(m.recognized, m.completed);
+    m.revHour = div(m.recognized, s.scheduledDoctorHours);
+    m.cm = m.recognized - (s.consumablesCost + s.commissionsCost);
+    m.cmPct = pdiv(m.cm, m.recognized);
+    m.net = m.cm - s.fixedOpex;
+    m.netPct = pdiv(m.net, m.recognized);
+    m.breakEven = (m.cmPct !== null && m.cmPct > 0) ? s.fixedOpex / (m.cmPct / 100) : null;
+
+    m.stNoShow = m.noShow === null ? "neutral" : m.noShow <= 10 ? "ok" : m.noShow <= 15 ? "warn" : "bad";
+    m.stUtil = m.util === null ? "neutral" : (m.util >= 65 && m.util <= 85) ? "ok" : (m.util >= 50 && m.util <= 92) ? "warn" : "bad";
+    m.stShot = m.shotVar === null ? "neutral" : m.shotVar <= 5 ? "ok" : m.shotVar <= 8 ? "warn" : "bad";
+    m.stRenewal = m.renewal === null ? "neutral" : m.renewal >= 40 ? "ok" : m.renewal >= 25 ? "warn" : "bad";
+    m.stWait = s.avgWaitMin <= 18 ? "ok" : s.avgWaitMin <= 25 ? "warn" : "bad";
+    m.stInsta = s.instapayMedianMin <= 60 ? "ok" : s.instapayMedianMin <= 120 ? "warn" : "bad";
+    m.stWaitlist = m.waitlist === null ? "neutral" : m.waitlist >= 30 ? "ok" : m.waitlist >= 15 ? "warn" : "bad";
+    m.stNps = m.nps >= 50 ? "ok" : m.nps >= 25 ? "warn" : "bad";
+    m.stPrivacy = s.privacyIncidents === 0 ? "ok" : "bad";
+    m.stDeferred = m.endingDeferred < 0 ? "bad" : (m.deferredRatio !== null && m.deferredRatio > 150) ? "warn" : "ok";
+    m.stProfit = m.net > 0 ? ((m.netPct !== null && m.netPct >= 20) ? "ok" : "warn") : "bad";
+    return m;
+  }
+  var label = function(st){ return st === "ok" ? "ضمن المستهدف" : st === "warn" ? "للمراقبة" : st === "bad" ? "يحتاج تدخل" : "مؤشر عام"; };
+
+  function renderAlerts(s, m){
+    var a = [];
+    if (s.privacyIncidents > 0) a.push(["bad", "تنبيه حرج: " + s.privacyIncidents + " حادثة/مخالفة خصوصية — راجع سجل التدقيق واسحب الصلاحيات فورًا."]);
+    if (m.endingDeferred < 0) a.push(["bad", "الرصيد المؤجل سالب (" + egp(m.endingDeferred) + ") — راجع الرصيد الافتتاحي أو الجلسات المنفّذة."]);
+    if (m.net < 0) a.push(["bad", "خسارة تشغيلية هذا الشهر (" + egp(m.net) + ") — نقطة التعادل تقريبًا " + egp(m.breakEven) + "."]);
+    if (m.shotVar !== null && m.shotVar > 5) a.push([m.shotVar > 8 ? "bad" : "warn", "انحراف نبضات الليزر " + pct(m.shotVar) + " بفرق " + fmt(m.shotDiff) + " نبضة — راجع عداد الجهاز."]);
+    if (m.noShow !== null && m.noShow > 10) a.push([m.noShow > 15 ? "bad" : "warn", "معدل الغياب " + pct(m.noShow) + " أعلى من 8–10% — عربون أو تذكير أقوى."]);
+    if (m.util !== null && m.util > 85) a.push(["warn", "إشغال الليزر مرتفع (" + pct(m.util) + ") — ساعات إضافية أو جهاز تاني."]);
+    if (m.util !== null && m.util < 65 && s.deviceAvailableHours > 0) a.push(["warn", "إشغال الليزر منخفض (" + pct(m.util) + ") — راجع الفراغات وحملات إعادة التنشيط."]);
+    if (s.instapayMedianMin > 60) a.push(["warn", "اعتماد InstaPay " + fmt(s.instapayMedianMin) + " دقيقة — راجع مناوبات المراجعة."]);
+    if (!a.length) a.push(["ok", "كل المؤشرات الأساسية والخصوصية والالتزام المؤجل في النطاقات السليمة."]);
+    $("alerts").innerHTML = a.map(function(x){ return '<div class="alert ' + x[0] + '">' + esc(x[1]) + "</div>"; }).join("");
+  }
+
+  function renderKpis(s, m){
+    var rows = [
+      ["الكاش المحصّل", egp(m.cash), "من الكشوف والتجميل والباقات", "neutral", "تدفق نقدي"],
+      ["الإيراد المحقق", egp(m.recognized), "متوسط الزيارة: " + egp(m.arpv), "ok", fmt(m.completed) + " زيارة"],
+      ["الالتزام المؤجل", egp(m.endingDeferred), "نسبة للمحقق: " + pct(m.deferredRatio), m.stDeferred, "ليس ربحًا"],
+      ["صافي الربح التشغيلي", egp(m.net), "هامش: " + pct(m.netPct) + " | تعادل: " + egp(m.breakEven), m.stProfit, label(m.stProfit)],
+      ["معدل الغياب", pct(m.noShow), fmt(s.noShowCount) + " من " + fmt(m.expected) + " موعد", m.stNoShow, label(m.stNoShow)],
+      ["إشغال الليزر", pct(m.util), fmt(s.deviceBookedMinutes) + " من " + fmt(s.deviceAvailableHours * 60) + " دقيقة", m.stUtil, label(m.stUtil)],
+      ["انحراف النبضات", pct(m.shotVar, 2), "الفرق: " + fmt(m.shotDiff) + " نبضة بعد المعايرة", m.stShot, label(m.stShot)],
+      ["هامش المساهمة", pct(m.cmPct), "عائد/ساعة طبيب: " + egp(m.revHour), (m.cmPct !== null && m.cmPct >= 55) ? "ok" : "warn", egp(m.cm)]
+    ];
+    $("kpis").innerHTML = rows.map(function(r){
+      return '<div class="kpi ' + r[3] + '"><div class="top"><div class="lbl">' + esc(r[0]) + '</div><span class="badge ' + r[3] + '">' + esc(r[4]) + '</span></div>' +
+        '<div class="val">' + esc(r[1]) + '</div><div class="sub">' + esc(r[2]) + "</div></div>";
+    }).join("");
+  }
+
+  function tableRows(s, m){
+    return [
+      ["معدل الغياب (No-Show)", pct(m.noShow), "أقل من 8–10%", m.stNoShow, "عربون أو تعديل توقيت التذكير عند الارتفاع"],
+      ["الكاش المحصّل", egp(m.cash), "للمراقبة", "neutral", "كشوف + تجميل + باقات جديدة − استردادات"],
+      ["الإيراد المحقق", egp(m.recognized), "أساس الربحية", "ok", "كشوف + تجميل + جلسات منفذة + منتهي معترف به"],
+      ["الالتزام المؤجل الختامي", egp(m.endingDeferred), "مراقبة السيولة", m.stDeferred, pct(m.deferredRatio) + " من المحقق — لا يُصرف كربح"],
+      ["متوسط العائد للزيارة", egp(m.arpv), "نمو تدريجي", "neutral", fmt(m.completed) + " زيارة مكتملة"],
+      ["العائد لكل ساعة طبيب", egp(m.revHour), "نمو تدريجي", "neutral", "على " + fmt(s.scheduledDoctorHours) + " ساعة مجدولة"],
+      ["هامش المساهمة", pct(m.cmPct), "55%+ إرشاديًا", (m.cmPct !== null && m.cmPct >= 55) ? "ok" : "warn", "بعد المستهلكات والعمولات"],
+      ["صافي الربح التشغيلي", egp(m.net), "هامش 20%+", m.stProfit, "نقطة التعادل: " + egp(m.breakEven)],
+      ["إشغال جهاز الليزر", pct(m.util), "65%–85%", m.stUtil, "يشمل زمن التعقيم"],
+      ["انحراف النبضات", pct(m.shotVar, 2), "أقل من 5%", m.stShot, fmt(s.meterShotsTotal) + " مقابل " + fmt(m.accounted)],
+      ["تجديد الباقات", pct(m.renewal), "40%–60%", m.stRenewal, fmt(s.packagesRenewed) + " من " + fmt(s.packagesFinished)],
+      ["متوسط انتظار الصالة", fmt(s.avgWaitMin) + " دقيقة", "أقل من 18–20 د", m.stWait, "من الوصول لحد النداء"],
+      ["تحويل قائمة الانتظار", pct(m.waitlist), "أعلى من 30%", m.stWaitlist, fmt(s.waitlistAccepted) + " من " + fmt(s.waitlistOffered)],
+      ["تحويل الاستشارة الأونلاين", pct(m.tele), "متابعة النمو", "neutral", fmt(s.teleconsultConverted) + " من " + fmt(s.teleconsultCompleted)],
+      ["وسيط اعتماد InstaPay", fmt(s.instapayMedianMin) + " دقيقة", "أقل من 60 د", m.stInsta, "مطابقة الإيصال على كشف البنك"],
+      ["صافي رضا المرضى (NPS)", (m.nps > 0 ? "+" : "") + fmt(m.nps), "أعلى من +50", m.stNps, fmt(s.npsPromotersPct) + "% − " + fmt(s.npsDetractorsPct) + "%"],
+      ["حوادث الخصوصية", fmt(s.privacyIncidents), "0 صارم", m.stPrivacy, "أي تسريب يحتاج تحقيقًا فوريًا"]
+    ];
+  }
+  function renderTable(s, m){
+    $("tbl").innerHTML = tableRows(s, m).map(function(r){
+      return "<tr><td><strong>" + esc(r[0]) + "</strong></td><td class=\"num\">" + esc(r[1]) + "</td><td>" + esc(r[2]) + "</td>" +
+        "<td><span class=\"badge " + r[3] + "\">" + esc(label(r[3])) + "</span></td><td style=\"color:#475569;font-size:12px\">" + esc(r[4]) + "</td></tr>";
+    }).join("");
+  }
+
+  function update(){
+    var s = readForm();
+    save(s);
+    var m = calc(s);
+    renderAlerts(s, m);
+    renderKpis(s, m);
+    renderTable(s, m);
+  }
+
+  function csvCell(v){
+    if (typeof v === "number") return isFinite(v) ? String(v) : "";
+    var str = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(str)) str = "'" + str;
+    return '"' + str.replace(/"/g, '""') + '"';
+  }
+  function download(name, text, mime){
+    var blob = new Blob([text], { type: mime });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function exportCsv(){
+    var s = readForm(), m = calc(s);
+    var rows = [
+      ["القسم","البند","القيمة","الوحدة","ملاحظة"],
+      ["عام","الفرع",s.metaBranch,"",""],
+      ["عام","الشهر",s.metaMonth,"",s.metaNotes],
+      ["عام","تاريخ التصدير",new Date().toISOString().slice(0,10),"ISO",""]
+    ];
+    NUM.forEach(function(k){ rows.push(["مدخلات", k, s[k], "", ""]); });
+    rows.push(["KPI","معدل الغياب %", m.noShow === null ? "" : Math.round(m.noShow*100)/100, "%", label(m.stNoShow)]);
+    rows.push(["KPI","الكاش المحصّل", Math.round(m.cash*100)/100, "EGP", ""]);
+    rows.push(["KPI","الإيراد المحقق", Math.round(m.recognized*100)/100, "EGP", ""]);
+    rows.push(["KPI","الالتزام المؤجل", Math.round(m.endingDeferred*100)/100, "EGP", label(m.stDeferred)]);
+    rows.push(["KPI","نسبة المؤجل للمحقق %", m.deferredRatio === null ? "" : Math.round(m.deferredRatio*100)/100, "%", ""]);
+    rows.push(["KPI","متوسط العائد للزيارة", m.arpv === null ? "" : Math.round(m.arpv*100)/100, "EGP", ""]);
+    rows.push(["KPI","العائد/ساعة طبيب", m.revHour === null ? "" : Math.round(m.revHour*100)/100, "EGP", ""]);
+    rows.push(["KPI","هامش المساهمة %", m.cmPct === null ? "" : Math.round(m.cmPct*100)/100, "%", ""]);
+    rows.push(["KPI","صافي الربح التشغيلي", Math.round(m.net*100)/100, "EGP", label(m.stProfit)]);
+    rows.push(["KPI","هامش صافي الربح %", m.netPct === null ? "" : Math.round(m.netPct*100)/100, "%", ""]);
+    rows.push(["KPI","نقطة التعادل", m.breakEven === null ? "" : Math.round(m.breakEven*100)/100, "EGP", ""]);
+    rows.push(["KPI","إشغال الليزر %", m.util === null ? "" : Math.round(m.util*100)/100, "%", label(m.stUtil)]);
+    rows.push(["KPI","انحراف النبضات %", m.shotVar === null ? "" : Math.round(m.shotVar*100)/100, "%", label(m.stShot)]);
+    rows.push(["KPI","الفرق غير المبرر للنبضات", m.shotDiff, "نبضة", ""]);
+    rows.push(["KPI","تجديد الباقات %", m.renewal === null ? "" : Math.round(m.renewal*100)/100, "%", label(m.stRenewal)]);
+    rows.push(["KPI","تحويل قائمة الانتظار %", m.waitlist === null ? "" : Math.round(m.waitlist*100)/100, "%", label(m.stWaitlist)]);
+    rows.push(["KPI","تحويل الاستشارة الأونلاين %", m.tele === null ? "" : Math.round(m.tele*100)/100, "%", ""]);
+    rows.push(["KPI","متوسط انتظار الصالة (د)", s.avgWaitMin, "دقيقة", label(m.stWait)]);
+    rows.push(["KPI","وسيط اعتماد InstaPay (د)", s.instapayMedianMin, "دقيقة", label(m.stInsta)]);
+    rows.push(["KPI","NPS", m.nps, "نقطة", label(m.stNps)]);
+    rows.push(["KPI","حوادث الخصوصية", s.privacyIncidents, "حادثة", label(m.stPrivacy)]);
+    var csv = "\uFEFF" + rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
+    download("clinic-kpis-" + (s.metaMonth || "export") + ".csv", csv, "text/csv;charset=utf-8;");
+  }
+
+  // init
+  writeForm(load());
+  update();
+  var ids = TEXT.concat(NUM);
+  ids.forEach(function(id){ $(id).addEventListener("input", update); });
+  $("btnCsv").addEventListener("click", exportCsv);
+  $("btnJson").addEventListener("click", function(){
+    var s = readForm();
+    download("clinic-kpis-" + (s.metaMonth || "snapshot") + ".json", JSON.stringify(s, null, 2), "application/json;charset=utf-8;");
+  });
+  $("btnImport").addEventListener("click", function(){ $("fileJson").click(); });
+  $("fileJson").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      try {
+        var parsed = JSON.parse(String(rd.result || "{}"));
+        writeForm(Object.assign({}, DEFAULTS, parsed));
+        update();
+      } catch(err){ alert("ملف JSON غير صالح."); }
+      e.target.value = "";
+    };
+    rd.readAsText(f, "utf-8");
+  });
+  $("btnPrint").addEventListener("click", function(){ window.print(); });
+  $("btnReset").addEventListener("click", function(){
+    if (confirm("استعادة الأرقام الافتراضية للمثال؟")) { writeForm(DEFAULTS); update(); }
+  });
+})();
+</script>
+</body>
+</html>

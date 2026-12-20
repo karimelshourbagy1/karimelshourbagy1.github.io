@@ -19,6 +19,12 @@
   --blue:#3B5BA5; --blue-soft:#EAEFF8; --amber:#9A6B1F; --amber-soft:#F8F0DF;
   --r:16px; --shadow:0 10px 30px rgba(20,18,16,.08);
 }
+[data-theme="dark"]{
+  --ink:#EDE7DA; --muted:#A39A89; --paper:#12100E; --card:#1C1915;
+  --gold-soft:#2A2418; --line:#2E2A24; --line2:#26221D;
+  --ok-soft:#17301F; --red-soft:#331A15; --blue-soft:#18233A; --amber-soft:#33270F;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
@@ -48,12 +54,12 @@ a{color:var(--gold)}
 .icon-btn:hover{background:rgba(255,255,255,.13)}
 
 /* ---------- tabs ---------- */
-.tabs{position:fixed;inset-inline:0;bottom:0;z-index:45;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
-  border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-.tabs button{flex:1;max-width:160px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:8px 4px;border-radius:12px;color:var(--muted);font-size:.72rem}
-.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tabs button.on{color:var(--onyx);background:var(--gold-soft);font-weight:600}
+.tabs{position:fixed;inset-inline:0;bottom:0;z-index:45;background:var(--card);border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;max-width:140px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 2px;border-radius:12px;color:var(--muted);font-size:.68rem}
+.tabs button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--ink);background:var(--gold-soft);font-weight:600}
 
 /* ---------- generic ---------- */
 .page{display:none;padding:18px 0 8px}
@@ -61,30 +67,32 @@ a{color:var(--gold)}
 .h1{font-size:1.25rem;margin:0 0 4px}
 .sub{color:var(--muted);font-size:.85rem;margin:0 0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:600}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-.btn.red{background:#fff;border-color:#E5C9C2;color:var(--red)}
+.btn.red{background:var(--card);border-color:#E5C9C2;color:var(--red)}
 .btn.ghost{background:transparent}
-.btn.wa{background:#fff;border-color:#CBE3D3;color:var(--ok)}
+.btn.wa{background:var(--card);border-color:#CBE3D3;color:var(--ok)}
 .btn:disabled{opacity:.5;cursor:default}
-.inp{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;outline:none}
+.inp{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;outline:none;color:var(--ink)}
 .inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,137,79,.15)}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px}
-.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:600;border:1px solid transparent}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:600;border:1px solid transparent;white-space:nowrap}
 .st-pending{background:var(--amber-soft);color:var(--amber);border-color:#EAD9B8}
 .st-confirmed{background:var(--blue-soft);color:var(--blue);border-color:#CBD8EF}
 .st-attended{background:var(--ok-soft);color:var(--ok);border-color:#C9E2D3}
 .st-cancelled{background:var(--red-soft);color:var(--red);border-color:#EBCFC8}
-.st-noshow{background:#EEEBE5;color:#6B6455;border-color:#DED8CB}
+.st-noshow{background:var(--line2);color:var(--muted);border-color:var(--line)}
 .empty{text-align:center;color:var(--muted);padding:36px 16px;font-size:.9rem}
 .notice{border-radius:var(--r);padding:12px 14px;font-size:.85rem;line-height:1.7;border:1px solid}
-.notice.warn{background:var(--amber-soft);border-color:#EAD9B8;color:#6B4D14}
-.notice.err{background:var(--red-soft);border-color:#EBCFC8;color:#7A2A1D}
-.notice.ok{background:var(--ok-soft);border-color:#C9E2D3;color:#1F5138}
+.notice.warn{background:var(--amber-soft);border-color:#EAD9B8;color:var(--amber)}
+.notice.err{background:var(--red-soft);border-color:#EBCFC8;color:var(--red)}
+.notice.ok{background:var(--ok-soft);border-color:#C9E2D3;color:var(--ok)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .spacer{flex:1}
+.section-title{font-size:1rem;margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.section-title .cnt{font-size:.72rem;background:var(--gold-soft);color:var(--gold);border-radius:999px;padding:2px 9px;font-weight:700}
 
 /* ---------- auth ---------- */
 .auth-shell{min-height:calc(100vh - 160px);display:grid;place-items:center;padding:24px 0}
@@ -96,10 +104,28 @@ a{color:var(--gold)}
 .auth-msg.err{color:var(--red)}
 .auth-msg.ok{color:var(--ok)}
 
+/* ---------- dashboard ---------- */
+.dash-head{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.dash-date{color:var(--muted);font-size:.82rem}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+@media(max-width:520px){.stat-strip{grid-template-columns:repeat(2,1fr)}}
+.stat-mini{padding:12px 10px;text-align:center}
+.stat-mini b{display:block;font-size:1.35rem;line-height:1.2}
+.stat-mini span{font-size:.7rem;color:var(--muted)}
+.agenda{overflow:hidden}
+.ag-item{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line2);align-items:center;cursor:pointer}
+.ag-item:last-child{border-bottom:0}
+.ag-time{flex:none;width:76px;text-align:center;font-size:.78rem;font-weight:700;color:var(--gold);background:var(--gold-soft);border-radius:10px;padding:6px 4px;line-height:1.35}
+.ag-time small{display:block;font-weight:400;color:var(--muted);font-size:.62rem}
+.ag-body{min-width:0;flex:1}
+.ag-body b{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-body small{color:var(--muted);font-size:.72rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-wa{flex:none;border:1px solid #CBE3D3;color:var(--ok);border-radius:10px;padding:6px 10px;text-decoration:none;font-size:.72rem;font-weight:600;background:var(--card)}
+
 /* ---------- bookings ---------- */
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:.8rem;color:var(--muted)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:.8rem;color:var(--muted)}
 .chip.on{background:var(--onyx);color:#fff;border-color:var(--onyx)}
 .chip .n{opacity:.7;margin-inline-start:4px;font-size:.72rem}
 .search{flex:1;min-width:180px}
@@ -111,29 +137,28 @@ a{color:var(--gold)}
 .bk-phone{direction:ltr;unicode-bidi:isolate;font-size:.8rem;color:var(--muted)}
 .bk-meta{font-size:.8rem;color:var(--muted);line-height:1.8}
 .bk-meta b{color:var(--ink);font-weight:600}
-.bk-msg{font-size:.8rem;color:#5F594D;background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;
+.bk-msg{font-size:.8rem;color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
 .bk-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 .bk-actions .btn{padding:7px 11px;font-size:.78rem;border-radius:10px}
-.bk-when{font-size:.72rem;color:#A39A89}
+.bk-when{font-size:.72rem;color:var(--muted)}
 .sync-tag{font-size:.68rem;color:var(--amber)}
 
-/* ---------- stats ---------- */
-.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(min-width:700px){.stat-grid{grid-template-columns:repeat(5,1fr)}}
-.stat{padding:14px;text-align:center}
-.stat b{display:block;font-size:1.6rem;line-height:1.2}
-.stat span{font-size:.75rem;color:var(--muted)}
-.stat.s-pending b{color:var(--amber)} .stat.s-confirmed b{color:var(--blue)}
-.stat.s-attended b{color:var(--ok)} .stat.s-cancelled b{color:var(--red)}
-.bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding:16px}
-.bars .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
-.bars .bar i{display:block;width:100%;max-width:44px;background:linear-gradient(180deg,var(--gold),#C9AE79);border-radius:8px 8px 3px 3px;min-height:3px}
-.bars .bar small{font-size:.65rem;color:var(--muted)}
-.tbl{width:100%;border-collapse:collapse;font-size:.85rem}
-.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line2);text-align:start}
-.tbl th{color:var(--muted);font-weight:600;font-size:.75rem}
-.tbl tr:last-child td{border-bottom:0}
+/* ---------- calendar ---------- */
+.cal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cal-head b{font-size:1.05rem;min-width:150px;text-align:center}
+.cal-nav{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:1.1rem;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .dow{text-align:center;font-size:.68rem;color:var(--muted);padding:4px 0}
+.cal button.cell{position:relative;aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.82rem;padding:0}
+.cal button.cell.out{opacity:.35}
+.cal button.cell.today{border-color:var(--gold);box-shadow:0 0 0 2px rgba(168,137,79,.2)}
+.cal .dots{display:flex;gap:2px;height:5px}
+.cal .dots i{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.cal .dots i.p{background:var(--amber)} .cal .dots i.c{background:var(--blue)} .cal .dots i.a{background:var(--ok)}
+.cal-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.72rem;color:var(--muted);margin-top:10px}
+.cal-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px}
 
 /* ---------- patients ---------- */
 .pt-grid{display:grid;gap:10px;grid-template-columns:1fr}
@@ -143,10 +168,31 @@ a{color:var(--gold)}
 .pt b{display:block;font-size:.95rem}
 .pt small{color:var(--muted);font-size:.76rem;line-height:1.6}
 
+/* ---------- money ---------- */
+.money-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:520px){.money-grid{grid-template-columns:1fr}}
+.money-box{padding:14px;text-align:center}
+.money-box b{display:block;font-size:1.3rem}
+.money-box span{font-size:.72rem;color:var(--muted)}
+.money-box.in b{color:var(--ok)} .money-box.due b{color:var(--amber)}
+.tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line2);text-align:start}
+.tbl th{color:var(--muted);font-weight:600;font-size:.75rem}
+.tbl tr:last-child td{border-bottom:0}
+.money-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line2);cursor:pointer}
+.money-row:last-child{border-bottom:0}
+.money-row .who{flex:1;min-width:0}
+.money-row .who b{display:block;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.money-row .who small{color:var(--muted);font-size:.72rem}
+.money-row .amt{font-weight:700;font-size:.9rem}
+.money-row .amt.unpaid{color:var(--amber)}
+.paid-pill{font-size:.68rem;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted)}
+.paid-pill.yes{background:var(--ok-soft);color:var(--ok);border-color:#C9E2D3}
+
 /* ---------- sheet ---------- */
 .sheet-bg{position:fixed;inset:0;background:rgba(20,18,16,.45);z-index:60;display:none}
 .sheet-bg.on{display:block}
-.sheet{position:fixed;z-index:61;inset-inline:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;max-height:88vh;overflow:auto;
+.sheet{position:fixed;z-index:61;inset-inline:0;bottom:0;background:var(--card);border-radius:22px 22px 0 0;max-height:88vh;overflow:auto;
   transform:translateY(102%);transition:transform .25s ease;box-shadow:0 -18px 50px rgba(0,0,0,.25)}
 .sheet.on{transform:none}
 @media(min-width:760px){.sheet{inset-inline:auto;left:50%;translate:-50% 0;width:640px;bottom:0}}
@@ -158,12 +204,29 @@ a{color:var(--gold)}
 .sheet-msg{white-space:pre-line;font-size:.82rem;background:var(--paper);border-radius:12px;padding:10px 12px;border:1px solid var(--line);max-height:180px;overflow:auto}
 .sheet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .note-area{width:100%;min-height:64px;margin-top:8px;resize:vertical}
+.visit{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:.8rem;align-items:center}
+.visit:last-child{border-bottom:0}
+.visit .vd{color:var(--muted);font-size:.72rem;min-width:86px}
 .toast{position:fixed;bottom:90px;left:50%;translate:-50% 0;background:var(--onyx);color:#fff;padding:10px 18px;border-radius:999px;font-size:.82rem;
   opacity:0;pointer-events:none;transition:opacity .2s;z-index:70;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(0,0,0,.15);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .code{font-family:Consolas,monospace;font-size:.72rem;direction:ltr;text-align:left;background:#1E1B18;color:#EDE7DA;border-radius:12px;padding:12px;overflow:auto;max-height:220px;white-space:pre}
+.switch{position:relative;width:46px;height:26px;border-radius:999px;background:var(--line);border:0;transition:background .2s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.switch.on{background:var(--gold)}
+.switch.on::after{transform:translateX(-20px)}
+html[dir="rtl"] .switch.on::after{transform:translateX(-20px)}
+.print-only{display:none}
+@media print{
+  .topbar,.tabs,.toolbar,.btn,.bk-actions,.ag-wa,.sheet-bg,.sheet,.toast,#wa-float{display:none!important}
+  body{background:#fff;padding:0}
+  .page{display:none!important}
+  .page.print-me{display:block!important}
+  .card{box-shadow:none;border:1px solid #ddd}
+  .print-only{display:block}
+}
 </style>
 </head>
 <body>
@@ -173,6 +236,7 @@ a{color:var(--gold)}
     <div class="brand"><span class="k">K</span> KARIM OS <small>العيادة</small></div>
     <div class="top-actions">
       <span class="conn" id="conn"><span class="dot"></span><span id="conn-txt">أوفلاين</span></span>
+      <button class="icon-btn" id="btn-theme" title="الوضع الليلي" aria-label="الوضع الليلي">◐</button>
       <button class="icon-btn" id="btn-refresh" title="تحديث">↻ تحديث</button>
     </div>
   </div>
@@ -204,6 +268,35 @@ a{color:var(--gold)}
     </div>
   </section>
 
+  <!-- ================= DASHBOARD ================= -->
+  <section class="page print-me" id="page-dash">
+    <div class="dash-head">
+      <div>
+        <h1 class="h1" style="margin:0">أهلاً دكتور 👋</h1>
+        <div class="dash-date" id="dash-date"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="btn-print">طباعة أجندة اليوم</button>
+    </div>
+    <div id="dash-banner"></div>
+
+    <div class="stat-strip" id="dash-stats"></div>
+
+    <h2 class="section-title">أجندة النهاردة <span class="cnt" id="agenda-cnt"></span></h2>
+    <div class="card agenda" id="agenda"></div>
+    <div class="empty" id="agenda-empty" hidden>مفيش مواعيد النهاردة.</div>
+
+    <h2 class="section-title">مستنيين تأكيد <span class="cnt" id="pending-cnt"></span></h2>
+    <div class="card agenda" id="pending-list"></div>
+    <div class="empty" id="pending-empty" hidden>مفيش حجوزات مستنية تأكيد 🎉</div>
+
+    <h2 class="section-title">آخر 7 أيام</h2>
+    <div class="card bars" id="stat-bars" style="display:flex;align-items:flex-end;gap:8px;height:120px;padding:16px"></div>
+
+    <h2 class="section-title">حسب الفرع</h2>
+    <div class="card" style="overflow:auto"><table class="tbl" id="stat-branches"></table></div>
+  </section>
+
   <!-- ================= BOOKINGS ================= -->
   <section class="page" id="page-bookings">
     <h1 class="h1">الحجوزات</h1>
@@ -227,24 +320,52 @@ a{color:var(--gold)}
     <div class="empty" id="bk-empty" hidden>مفيش حجوزات مطابقة للفلتر الحالي.</div>
   </section>
 
+  <!-- ================= CALENDAR ================= -->
+  <section class="page" id="page-cal">
+    <h1 class="h1">التقويم</h1>
+    <p class="sub">كل مواعيد الشهر في نظرة واحدة — اضغط على اليوم تشوف حجوزاته.</p>
+    <div class="cal-head">
+      <button class="cal-nav" id="cal-prev" aria-label="الشهر السابق">›</button>
+      <b id="cal-title"></b>
+      <button class="cal-nav" id="cal-next" aria-label="الشهر الجاي">‹</button>
+      <div class="spacer"></div>
+      <button class="btn" id="cal-today">النهاردة</button>
+    </div>
+    <div class="card" style="padding:12px">
+      <div class="cal" id="cal-grid"></div>
+      <div class="cal-legend">
+        <span><i style="background:var(--amber)"></i>جديد</span>
+        <span><i style="background:var(--blue)"></i>متأكد</span>
+        <span><i style="background:var(--ok)"></i>حضر</span>
+        <span><i style="background:var(--gold)"></i>أخرى</span>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= PATIENTS ================= -->
   <section class="page" id="page-patients">
     <h1 class="h1">المرضى</h1>
-    <p class="sub">كل مريض اتجمع من حجوزاته — اضغط على أي حد تشوف تاريخه.</p>
+    <p class="sub">كل مريض اتجمع من حجوزاته — اضغط على أي حد تشوف ملفه.</p>
     <input class="inp" id="pt-search" placeholder="بحث بالاسم أو التليفون…" style="margin-bottom:12px">
     <div class="pt-grid" id="pt-list"></div>
     <div class="empty" id="pt-empty" hidden>لسه مفيش مرضى مسجلين.</div>
   </section>
 
-  <!-- ================= STATS ================= -->
-  <section class="page" id="page-stats">
-    <h1 class="h1">الإحصائيات</h1>
-    <p class="sub">نظرة سريعة على شغل العيادة.</p>
-    <div class="stat-grid" id="stat-grid"></div>
-    <h2 class="h1" style="font-size:1rem;margin:20px 0 8px">آخر 7 أيام</h2>
-    <div class="card bars" id="stat-bars"></div>
-    <h2 class="h1" style="font-size:1rem;margin:20px 0 8px">حسب الفرع</h2>
-    <div class="card" style="overflow:auto"><table class="tbl" id="stat-branches"></table></div>
+  <!-- ================= MONEY ================= -->
+  <section class="page" id="page-money">
+    <h1 class="h1">الفلوس</h1>
+    <p class="sub">سجّل سعر كل زيارة وحدد اتحصّل ولا لسه.</p>
+    <div class="row" style="margin-bottom:12px">
+      <input class="inp" id="money-month" type="month" style="max-width:190px">
+      <div class="spacer"></div>
+      <span class="sub" style="margin:0" id="money-hint"></span>
+    </div>
+    <div class="money-grid" id="money-summary"></div>
+    <h2 class="section-title">مستحق تحصيله</h2>
+    <div class="card" id="money-unpaid"></div>
+    <div class="empty" id="money-unpaid-empty" hidden>كل حاجة اتحصلت 🎉</div>
+    <h2 class="section-title">حسب الفرع</h2>
+    <div class="card" style="overflow:auto"><table class="tbl" id="money-branches"></table></div>
   </section>
 
   <!-- ================= SETTINGS ================= -->
@@ -259,6 +380,11 @@ a{color:var(--gold)}
         <span class="spacer"></span>
         <button class="btn red" id="btn-logout">تسجيل الخروج</button>
       </div>
+    </div>
+
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <div class="row"><b>الوضع الليلي</b><span class="spacer"></span><button class="switch" id="set-theme" aria-label="الوضع الليلي"></button></div>
+      <p class="sub" style="margin:8px 0 0">بيتحفظ على الجهاز ده.</p>
     </div>
 
     <div class="card" style="padding:16px;margin-bottom:12px">
@@ -278,7 +404,8 @@ a{color:var(--gold)}
       <b>البيانات</b>
       <p class="sub" style="margin:8px 0">الحجوزات بتتخزن محليًا كمان عشان تشتغل لو النت قطع.</p>
       <div class="row">
-        <button class="btn" id="btn-export">تنزيل نسخة JSON</button>
+        <button class="btn" id="btn-export-json">تنزيل نسخة JSON</button>
+        <button class="btn" id="btn-export-csv">تنزيل CSV (Excel)</button>
         <button class="btn red" id="btn-clearcache">مسح الكاش المحلي</button>
       </div>
       <p class="sub" id="cache-info" style="margin:10px 0 0"></p>
@@ -292,18 +419,22 @@ a{color:var(--gold)}
       </p>
     </div>
 
-    <p class="sub" style="text-align:center;font-size:.72rem">Karim OS Clinic · v1.0 · <span id="set-version"></span></p>
+    <p class="sub" style="text-align:center;font-size:.72rem">Karim OS Clinic · v2.0 · <span id="set-version"></span></p>
   </section>
 
 </main>
 
 <nav class="tabs" id="tabs" hidden>
-  <button data-tab="bookings" class="on">
+  <button data-tab="dash" class="on">
+    <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>الرئيسية</button>
+  <button data-tab="bookings">
     <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>الحجوزات</button>
+  <button data-tab="cal">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01"/></svg>التقويم</button>
   <button data-tab="patients">
     <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2"/><path d="M16 4.5a3 3 0 0 1 0 6M17.5 14.8c2 .5 3.2 2.2 3.5 4.5"/></svg>المرضى</button>
-  <button data-tab="stats">
-    <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>الإحصائيات</button>
+  <button data-tab="money">
+    <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/></svg>الفلوس</button>
   <button data-tab="settings">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>الإعدادات</button>
 </nav>
@@ -315,7 +446,7 @@ a{color:var(--gold)}
 <script>
 "use strict";
 /* =====================================================================
-   Karim OS Clinic — v1.0
+   Karim OS Clinic — v2.0
    Firebase project + public web API key (same as the website).
    Data stays protected by Firestore security rules; this file holds no
    patient data.
@@ -335,20 +466,18 @@ var ST = {
   cancelled: { label: "ملغي",   cls: "st-cancelled" },
   noshow:    { label: "مجاش",   cls: "st-noshow" }
 };
+var WD = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
+var MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 var FS_BASE = "https://firestore.googleapis.com/v1/projects/" + CFG.project + "/databases/(default)/documents";
 var ID_BASE = "https://identitytoolkit.googleapis.com/v1/accounts:";
 var TOKEN_URL = "https://securetoken.googleapis.com/v1/token?key=" + CFG.key;
-var AUTH_KEY = "kos.auth.v1", CACHE_KEY = "kos.bookings.v1", CACHE_AT = "kos.bookingsAt.v1", QUEUE_KEY = "kos.queue.v1";
+var AUTH_KEY = "kos.auth.v1", CACHE_KEY = "kos.bookings.v1", CACHE_AT = "kos.bookingsAt.v1", QUEUE_KEY = "kos.queue.v1", THEME_KEY = "kos.theme.v1";
 
 var S = {
-  auth: null,
-  bookings: [],
-  view: "bookings",
+  auth: null, bookings: [], view: "dash",
   st: "all", branch: "all", when: "all", q: "",
-  ptq: "",
-  loaded: false,
-  lastSync: 0,
-  netErr: null
+  ptq: "", cal: null, moneyMonth: "",
+  lastSync: 0, netErr: null
 };
 
 /* ---------------- utils ---------------- */
@@ -360,8 +489,7 @@ function dayKey(d){ d = d ? new Date(d) : new Date(); return d.getFullYear() + "
 function fmtDate(v){
   if (!v) return "";
   var d = new Date(v); if (isNaN(d)) return String(v);
-  var wd = ["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"][d.getDay()];
-  return wd + " " + d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear() + " · " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  return WD[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear() + " · " + pad(d.getHours()) + ":" + pad(d.getMinutes());
 }
 function rel(v){
   if (!v) return "";
@@ -385,6 +513,34 @@ function branchName(id, fallback){
   return b ? b.name : (fallback || "");
 }
 function statusOf(b){ return b.status && ST[b.status] ? b.status : "pending"; }
+function money(n){ n = Number(n || 0); return n.toLocaleString("en-EG", { maximumFractionDigits: 0 }) + " ج"; }
+
+/* day text like "التلات 23/12" or "Tuesday 23/12" -> {d,m,y} */
+function parseDay(b){
+  var t = String(b.day || "");
+  var m = t.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})/);
+  if (!m) return null;
+  var d = +m[1], mo = +m[2];
+  if (!d || !mo || mo > 12) return null;
+  var now = new Date(), y = now.getFullYear();
+  if (mo < now.getMonth() - 5) y++;
+  return { d: d, m: mo, y: y };
+}
+function keyOf(o){ return o ? o.y + "-" + pad(o.m) + "-" + pad(o.d) : ""; }
+/* time text like "3:30 م" / "15:30" / "3:30 PM" -> minutes */
+function parseTime(b){
+  var t = String(b.time || "");
+  var m = t.match(/(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  var h = +m[1], mi = +m[2];
+  var pm = /م|PM/i.test(t), am = /ص|AM/i.test(t);
+  if (pm && h < 12) h += 12;
+  if (am && h === 12) h = 0;
+  return h * 60 + mi;
+}
+function priceOf(b){ var n = parseFloat(String(b.price || "").replace(/[^\d.]/g, "")); return isNaN(n) ? 0 : n; }
+function isPaid(b){ return String(b.paid || "") === "1"; }
+function isCountable(b){ var s = statusOf(b); return s === "confirmed" || s === "attended"; }
 
 /* ---------------- auth (Firebase REST) ---------------- */
 function saveAuth(d){
@@ -418,14 +574,8 @@ async function apiAuth(path, body){
   if (!r.ok) throw new Error(authErr(d));
   return d;
 }
-async function signIn(email, pass){
-  var d = await apiAuth("signInWithPassword", { email: email, password: pass, returnSecureToken: true });
-  saveAuth(d);
-}
-async function signUp(email, pass){
-  var d = await apiAuth("signUp", { email: email, password: pass, returnSecureToken: true });
-  saveAuth(d);
-}
+async function signIn(email, pass){ saveAuth(await apiAuth("signInWithPassword", { email: email, password: pass, returnSecureToken: true })); }
+async function signUp(email, pass){ saveAuth(await apiAuth("signUp", { email: email, password: pass, returnSecureToken: true })); }
 async function ensureToken(){
   if (!S.auth) throw new Error("مش مسجل دخول");
   if (Date.now() < S.auth.exp && S.auth.idToken) return S.auth.idToken;
@@ -586,42 +736,131 @@ function setConn(kind, txt){
   $("conn-txt").textContent = kind === "sync" ? "بيزامن…" : (txt || (kind === "ok" ? "متصل" : "أوفلاين"));
 }
 
+/* ---------------- theme ---------------- */
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  var sw = $("set-theme"); if (sw) sw.classList.toggle("on", t === "dark");
+  try { localStorage.setItem(THEME_KEY, t); } catch(e){}
+}
+function currentTheme(){ try { return localStorage.getItem(THEME_KEY) || "light"; } catch(e){ return "light"; } }
+
 /* ---------------- views ---------------- */
 function showAuth(){
   $("tabs").hidden = true;
-  ["bookings","patients","stats","settings"].forEach(function(v){ $("page-" + v).classList.remove("on"); });
+  ["dash","bookings","cal","patients","money","settings"].forEach(function(v){ $("page-" + v).classList.remove("on"); });
   $("page-auth").classList.add("on");
 }
 function showApp(){
   $("tabs").hidden = false;
   $("page-auth").classList.remove("on");
-  go(S.view || "bookings");
   loadCache();
-  renderAll();
+  go(S.view || "dash");
   sync();
 }
 function go(v){
   S.view = v;
-  ["bookings","patients","stats","settings"].forEach(function(x){ $("page-" + x).classList.toggle("on", x === v); });
+  ["dash","bookings","cal","patients","money","settings"].forEach(function(x){ $("page-" + x).classList.toggle("on", x === v); });
   Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function(b){ b.classList.toggle("on", b.getAttribute("data-tab") === v); });
   $("page-auth").classList.remove("on");
-  if (v === "settings") renderSettings();
-  if (v === "stats") renderStats();
+  if (v === "dash") renderDash();
+  if (v === "bookings") renderBookings();
+  if (v === "cal") renderCal();
   if (v === "patients") renderPatients();
+  if (v === "money") renderMoney();
+  if (v === "settings") renderSettings();
   window.scrollTo(0, 0);
+}
+function renderAll(){
+  if (S.view === "dash") renderDash();
+  if (S.view === "bookings") { renderBookings(); renderBanner(); }
+  if (S.view === "cal") renderCal();
+  if (S.view === "patients") renderPatients();
+  if (S.view === "money") renderMoney();
+  if (S.view === "settings") renderSettings();
+}
+
+/* ---------------- render: dashboard ---------------- */
+function todayBookings(){
+  var tk = dayKey();
+  return S.bookings.filter(function(b){
+    var p = parseDay(b);
+    if (p) return keyOf(p) === tk;
+    if (!b.day && b.at) return dayKey(b.at) === tk;
+    return false;
+  }).sort(function(a, b){ return (parseTime(a) == null ? 9999 : parseTime(a)) - (parseTime(b) == null ? 9999 : parseTime(b)); });
+}
+function pendingBookings(){
+  return S.bookings.filter(function(b){ return statusOf(b) === "pending"; })
+    .sort(function(a, b){ return String(a.at || "").localeCompare(String(b.at || "")); });
+}
+function agItem(b){
+  var st = statusOf(b), s = ST[st];
+  var t = b.time || "", p = parseTime(b);
+  var hasSuffix = /[صم]|AM|PM/i.test(t);
+  var timeHtml = t ? '<div class="ag-time">' + esc(t.replace(/\s*[صم]\s*$/, "").replace(/\s*(AM|PM)\s*$/i, "")) +
+      (hasSuffix ? '<small>' + (/م|PM/i.test(t) ? "مساءً" : "صباحًا") + "</small>" : "") + "</div>"
+    : '<div class="ag-time">—<small>بدون وقت</small></div>';
+  return '<div class="ag-item" data-open="' + esc(b.id) + '">' + timeHtml +
+    '<div class="ag-body"><b>' + esc(b.name || "بدون اسم") + '</b><small>' + esc(b.branch || branchName(b.branchId)) +
+    (b.service ? " · " + esc(b.service) : "") + "</small></div>" +
+    '<span class="badge ' + s.cls + '">' + s.label + "</span>" +
+    (b.phone ? '<a class="ag-wa" href="' + esc(waLink(b)) + '" target="_blank" rel="noopener" data-stop="1">واتساب</a>' : "") +
+    "</div>";
+}
+function renderDash(){
+  var now = new Date();
+  $("dash-date").textContent = WD[now.getDay()] + " " + now.getDate() + " " + MONTHS[now.getMonth()] + " " + now.getFullYear();
+  $("dash-banner").innerHTML = bannerHTML();
+  var pend = pendingBookings(), tod = todayBookings();
+  var monthCount = S.bookings.filter(function(b){ return b.at && String(b.at).slice(0, 7) === dayKey().slice(0, 7); }).length;
+  $("dash-stats").innerHTML = [
+    ['s-today', tod.length, "مواعيد النهاردة"],
+    ['s-pending', pend.length, "مستني تأكيد"],
+    ['s-confirmed', S.bookings.filter(function(b){ return statusOf(b) === "confirmed"; }).length, "متأكد"],
+    ['s-month', monthCount, "الشهر ده"]
+  ].map(function(x){ return '<div class="card stat-mini"><b>' + x[1] + "</b><span>" + x[2] + "</span></div>"; }).join("");
+  $("agenda-cnt").textContent = tod.length;
+  $("agenda").innerHTML = tod.map(agItem).join("");
+  $("agenda-empty").hidden = tod.length > 0;
+  $("pending-cnt").textContent = pend.length;
+  $("pending-list").innerHTML = pend.slice(0, 6).map(agItem).join("");
+  $("pending-empty").hidden = pend.length > 0;
+
+  var days = [], max = 1;
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(); d.setDate(d.getDate() - i);
+    var k = dayKey(d), n = S.bookings.filter(function(b){ return b.at && dayKey(b.at) === k; }).length;
+    max = Math.max(max, n);
+    days.push({ k: k, n: n, label: ["حد","تن","تل","أر","خم","جم","سب"][d.getDay()] });
+  }
+  $("stat-bars").innerHTML = days.map(function(d){
+    return '<div class="bar" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%" title="' + d.k + ": " + d.n + '">' +
+      '<i style="display:block;width:100%;max-width:44px;background:linear-gradient(180deg,var(--gold),#C9AE79);border-radius:8px 8px 3px 3px;height:' + Math.max(Math.round(d.n / max * 90), 3) + 'px"></i>' +
+      '<small style="font-size:.65rem;color:var(--muted)">' + d.label + "</small></div>";
+  }).join("");
+
+  $("stat-branches").innerHTML = "<tr><th>الفرع</th><th>حجوزات</th><th>جديد</th><th>حضر</th></tr>" +
+    BRANCHES.map(function(br){
+      var list = S.bookings.filter(function(b){ return (b.branchId || "") === br.id || (!b.branchId && b.branch === br.name); });
+      return "<tr><td>" + esc(br.name) + "</td><td>" + list.length + "</td>" +
+        "<td>" + list.filter(function(b){ return statusOf(b) === "pending"; }).length + "</td>" +
+        "<td>" + list.filter(function(b){ return statusOf(b) === "attended"; }).length + "</td></tr>";
+    }).join("");
 }
 
 /* ---------------- render: bookings ---------------- */
 function filtered(){
   var today = dayKey();
   return S.bookings.filter(function(b){
-    var st = statusOf(b);
-    if (S.st !== "all" && st !== S.st) return false;
+    if (S.st !== "all" && statusOf(b) !== S.st) return false;
     if (S.branch !== "all") {
       var bid = b.branchId || "";
-      if (bid ? bid !== S.branch : branchName(null, b.branch) !== branchName(S.branch)) return false;
+      if (bid ? bid !== S.branch : (b.branch || "") !== branchName(S.branch)) return false;
     }
-    if (S.when === "today" && (!b.at || dayKey(b.at) !== today)) return false;
+    if (S.when === "today") {
+      var p = parseDay(b);
+      if (p ? keyOf(p) !== today : (!b.at || dayKey(b.at) !== today)) return false;
+    }
     if (S.when === "upcoming" && b.at && new Date(b.at) < new Date(today + "T00:00:00")) return false;
     if (S.q) {
       var q = S.q.toLowerCase();
@@ -634,7 +873,7 @@ function filtered(){
 function chipsHTML(list, cur, attr){
   return list.map(function(x){
     return '<button class="chip' + (cur === x[0] ? " on" : "") + '" data-' + attr + '="' + esc(x[0]) + '">' + esc(x[1]) +
-      (x[2] != null ? '<span class="n">' + x[2] + '</span>' : "") + "</button>";
+      (x[2] != null ? '<span class="n">' + x[2] + "</span>" : "") + "</button>";
   }).join("");
 }
 function renderChips(){
@@ -650,18 +889,16 @@ function renderChips(){
 }
 function bkCard(b){
   var st = statusOf(b), s = ST[st];
-  var when = b.at ? rel(b.at) : "";
-  var bid = b.branchId || "";
   return '<article class="card bk" data-open="' + esc(b.id) + '">' +
     '<div class="bk-top"><div><div class="bk-name">' + esc(b.name || "بدون اسم") + '</div>' +
     '<div class="bk-phone">' + esc(b.phone || "") + '</div></div>' +
     '<span class="spacer"></span><span class="badge ' + s.cls + '">' + s.label + '</span></div>' +
     '<div class="bk-meta">' +
-      "<div><b>" + esc(b.branch || branchName(bid) || "بدون فرع") + "</b>" + (b.day ? " · " + esc(b.day) : "") + (b.time ? " · " + esc(b.time) : "") + "</div>" +
+      "<div><b>" + esc(b.branch || branchName(b.branchId) || "بدون فرع") + "</b>" + (b.day ? " · " + esc(b.day) : "") + (b.time ? " · " + esc(b.time) : "") + "</div>" +
       (b.service ? "<div>" + esc(b.service) + "</div>" : "") +
     "</div>" +
     (b.msg ? '<div class="bk-msg">' + esc(b.msg) + "</div>" : "") +
-    '<div class="bk-when">' + esc(when) + (getQueue().some(function(x){ return x.id === b.id; }) ? ' · <span class="sync-tag">هيتزامن لاحقًا</span>' : "") + "</div>" +
+    '<div class="bk-when">' + esc(b.at ? rel(b.at) : "") + (getQueue().some(function(x){ return x.id === b.id; }) ? ' · <span class="sync-tag">هيتزامن لاحقًا</span>' : "") + "</div>" +
     '<div class="bk-actions">' +
       '<button class="btn ok" data-act="confirm" data-id="' + esc(b.id) + '">تأكيد</button>' +
       '<a class="btn wa" href="' + esc(waLink(b)) + '" target="_blank" rel="noopener" data-stop="1">واتساب</a>' +
@@ -684,21 +921,54 @@ function renderBookings(){
 }
 function renderBanner(){
   var el = $("bk-banner");
-  if (!S.netErr) { el.innerHTML = ""; return; }
+  if (!el) return;
+  el.innerHTML = bannerHTML();
+}
+function bannerHTML(){
+  if (!S.netErr) return "";
   var e = S.netErr;
   if (e instanceof FsErr && e.status === 403) {
-    el.innerHTML = '<div class="notice warn" style="margin-bottom:12px">مش قادر أقرأ الحجوزات من Firebase (صلاحيات). فعّل قواعد الأمان من تبويب <b>الإعدادات</b> ← «نسخ القواعد» والصقها في Firebase Console.</div>';
+    return '<div class="notice warn" style="margin-bottom:12px">مش قادر أقرأ الحجوزات من Firebase (صلاحيات). فعّل قواعد الأمان من تبويب <b>الإعدادات</b> ← «نسخ القواعد» والصقها في Firebase Console.</div>';
   } else if (e instanceof FsErr) {
-    el.innerHTML = '<div class="notice err" style="margin-bottom:12px">خطأ من Firebase: ' + esc(e.message || e.code || e.status) + "</div>";
-  } else {
-    el.innerHTML = '<div class="notice warn" style="margin-bottom:12px">مفيش نت دلوقتي — بتشوف آخر نسخة محفوظة على الجهاز، وأي تعديل هيتزامن لما النت يرجع.</div>';
+    return '<div class="notice err" style="margin-bottom:12px">خطأ من Firebase: ' + esc(e.message || e.code || e.status) + "</div>";
   }
+  return '<div class="notice warn" style="margin-bottom:12px">مفيش نت دلوقتي — بتشوف آخر نسخة محفوظة على الجهاز، وأي تعديل هيتزامن لما النت يرجع.</div>';
 }
-function renderAll(){
-  renderBookings();
-  renderBanner();
-  if (S.view === "stats") renderStats();
-  if (S.view === "patients") renderPatients();
+
+/* ---------------- render: calendar ---------------- */
+function renderCal(){
+  if (!S.cal) { var n = new Date(); S.cal = { y: n.getFullYear(), m: n.getMonth() }; }
+  var y = S.cal.y, m = S.cal.m;
+  $("cal-title").textContent = MONTHS[m] + " " + y;
+  var first = new Date(y, m, 1);
+  var startDow = first.getDay();
+  var daysInMonth = new Date(y, m + 1, 0).getDate();
+  var prevDays = new Date(y, m, 0).getDate();
+  var cells = [];
+  for (var i = 0; i < startDow; i++) cells.push({ d: prevDays - startDow + 1 + i, out: true, m: m === 0 ? 11 : m - 1, y: m === 0 ? y - 1 : y });
+  for (var d = 1; d <= daysInMonth; d++) cells.push({ d: d, out: false, m: m, y: y });
+  while (cells.length % 7 !== 0 || cells.length < 35) cells.push({ d: cells.length - startDow - daysInMonth + 1, out: true, m: m === 11 ? 0 : m + 1, y: m === 11 ? y + 1 : y });
+  var byDay = {};
+  S.bookings.forEach(function(b){
+    var p = parseDay(b); if (!p) return;
+    var k = keyOf(p); (byDay[k] = byDay[k] || []).push(b);
+  });
+  var tk = dayKey();
+  var html = WD.map(function(w){ return '<div class="dow">' + w + "</div>"; }).join("");
+  html += cells.map(function(c){
+    var k = c.y + "-" + pad(c.m + 1) + "-" + pad(c.d);
+    var list = byDay[k] || [];
+    var dots = ["pending", "confirmed", "attended"].map(function(stt){
+      var nn = list.filter(function(b){ return statusOf(b) === stt; }).length;
+      if (!nn) return "";
+      var cls = stt === "pending" ? "p" : stt === "confirmed" ? "c" : "a";
+      return '<i class="' + cls + '"></i>';
+    }).join("");
+    var other = list.some(function(b){ return ["cancelled", "noshow"].indexOf(statusOf(b)) < 0 && ["pending","confirmed","attended"].indexOf(statusOf(b)) < 0; });
+    return '<button class="cell' + (c.out ? " out" : "") + (k === tk ? " today" : "") + '" data-day="' + k + '">' + c.d +
+      '<span class="dots">' + dots + (other ? "<i></i>" : "") + "</span></button>";
+  }).join("");
+  $("cal-grid").innerHTML = html;
 }
 
 /* ---------------- render: patients ---------------- */
@@ -710,59 +980,58 @@ function patients(){
     map[key].items.push(b);
     if (b.name) map[key].name = b.name;
   });
+  Object.keys(map).forEach(function(k){
+    map[k].items.sort(function(a, b){ return String(b.at || "").localeCompare(String(a.at || "")); });
+  });
   return Object.keys(map).map(function(k){ return map[k]; })
-    .sort(function(a, b){ return (b.items[0].at || "").localeCompare(a.items[0].at || ""); });
+    .sort(function(a, b){ return String(b.items[0].at || "").localeCompare(String(a.items[0].at || "")); });
 }
 function renderPatients(){
   var q = S.ptq.toLowerCase();
-  var list = patients().filter(function(p){
-    return !q || (p.name + " " + p.phone).toLowerCase().indexOf(q) >= 0;
-  });
+  var list = patients().filter(function(p){ return !q || (p.name + " " + p.phone).toLowerCase().indexOf(q) >= 0; });
   $("pt-list").innerHTML = list.map(function(p){
     var last = p.items[0];
     return '<div class="card pt" data-patient="' + esc(p.key) + '">' +
       '<div class="pt-av">' + esc((p.name || "?").trim().charAt(0)) + "</div>" +
       "<div><b>" + esc(p.name) + "</b><small>" + esc(p.phone) + " · " + p.items.length + " حجز · آخر زيارة: " +
-      esc(fmtDate(last.at)) + " — " + esc(last.branch || "") + "</small></div></div>";
+      esc(fmtDate(last.at)) + " — " + esc(last.branch || branchName(last.branchId)) + "</small></div></div>";
   }).join("");
   $("pt-empty").hidden = list.length > 0;
 }
 
-/* ---------------- render: stats ---------------- */
-function renderStats(){
-  var today = dayKey();
-  var c = { pending: 0, confirmed: 0, attended: 0, cancelled: 0, today: 0 };
-  S.bookings.forEach(function(b){
-    var st = statusOf(b); c[st] = (c[st] || 0) + 1;
-    if (b.at && dayKey(b.at) === today) c.today++;
-  });
-  var items = [
-    ["s-today", c.today, "حجوزات النهاردة"], ["s-pending", c.pending, "مستني تأكيد"],
-    ["s-confirmed", c.confirmed, "متأكد"], ["s-attended", c.attended, "حضر"], ["s-cancelled", c.cancelled, "ملغي"]
-  ];
-  $("stat-grid").innerHTML = items.map(function(x){
-    var cls = x[0] === "s-today" ? "" : " " + x[0];
-    return '<div class="card stat' + cls + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></div>";
+/* ---------------- render: money ---------------- */
+function monthKeyNow(){ var n = new Date(); return n.getFullYear() + "-" + pad(n.getMonth() + 1); }
+function inMonth(b, mk){
+  var p = parseDay(b);
+  if (p) return p.y + "-" + pad(p.m) === mk;
+  return b.at && String(b.at).slice(0, 7) === mk;
+}
+function renderMoney(){
+  if (!S.moneyMonth) S.moneyMonth = monthKeyNow();
+  $("money-month").value = S.moneyMonth;
+  var list = S.bookings.filter(function(b){ return inMonth(b, S.moneyMonth) && isCountable(b); });
+  var paid = list.filter(isPaid).reduce(function(a, b){ return a + priceOf(b); }, 0);
+  var due = list.filter(function(b){ return !isPaid(b); }).reduce(function(a, b){ return a + priceOf(b); }, 0);
+  $("money-summary").innerHTML =
+    '<div class="card money-box in"><b>' + money(paid) + "</b><span>اتحصل</span></div>" +
+    '<div class="card money-box due"><b>' + money(due) + "</b><span>مستحق</span></div>" +
+    '<div class="card money-box"><b>' + list.length + "</b><span>زيارة الشهر</span></div>";
+  var unpaid = list.filter(function(b){ return !isPaid(b); })
+    .sort(function(a, b){ return String(b.at || "").localeCompare(String(a.at || "")); });
+  $("money-unpaid").innerHTML = unpaid.map(function(b){
+    return '<div class="money-row" data-open="' + esc(b.id) + '">' +
+      '<div class="who"><b>' + esc(b.name || "بدون اسم") + "</b><small>" + esc(b.branch || branchName(b.branchId)) + " · " + esc(fmtDate(b.at)) + "</small></div>" +
+      '<span class="amt unpaid">' + (priceOf(b) ? money(priceOf(b)) : "بدون سعر") + "</span>" +
+      '<span class="paid-pill">لسه</span></div>';
   }).join("");
-
-  var days = [], max = 1;
-  for (var i = 6; i >= 0; i--) {
-    var d = new Date(); d.setDate(d.getDate() - i);
-    var k = dayKey(d), n = S.bookings.filter(function(b){ return b.at && dayKey(b.at) === k; }).length;
-    max = Math.max(max, n);
-    days.push({ k: k, n: n, label: ["حد","تن","تل","أر","خم","جم","سب"][d.getDay()] });
-  }
-  $("stat-bars").innerHTML = days.map(function(d){
-    var h = Math.round(d.n / max * 90);
-    return '<div class="bar" title="' + d.k + ": " + d.n + '"><i style="height:' + Math.max(h, 3) + 'px"></i><small>' + d.label + "</small></div>";
-  }).join("");
-
-  $("stat-branches").innerHTML = "<tr><th>الفرع</th><th>حجوزات</th><th>جديد</th><th>حضر</th></tr>" +
+  $("money-unpaid-empty").hidden = unpaid.length > 0;
+  $("money-hint").textContent = "الشهر: " + S.moneyMonth;
+  $("money-branches").innerHTML = "<tr><th>الفرع</th><th>اتحصل</th><th>مستحق</th></tr>" +
     BRANCHES.map(function(br){
-      var items2 = S.bookings.filter(function(b){ return (b.branchId || "") === br.id || (!b.branchId && b.branch === br.name); });
-      var pend = items2.filter(function(b){ return statusOf(b) === "pending"; }).length;
-      var att = items2.filter(function(b){ return statusOf(b) === "attended"; }).length;
-      return "<tr><td>" + esc(br.name) + "</td><td>" + items2.length + "</td><td>" + pend + "</td><td>" + att + "</td></tr>";
+      var bl = list.filter(function(b){ return (b.branchId || "") === br.id || (!b.branchId && b.branch === br.name); });
+      var pi = bl.filter(isPaid).reduce(function(a, b){ return a + priceOf(b); }, 0);
+      var du = bl.filter(function(b){ return !isPaid(b); }).reduce(function(a, b){ return a + priceOf(b); }, 0);
+      return "<tr><td>" + esc(br.name) + "</td><td>" + money(pi) + "</td><td>" + money(du) + "</td></tr>";
     }).join("");
 }
 
@@ -788,23 +1057,98 @@ function renderSettings(){
   $("rules-pre").textContent = rulesText();
   $("cache-info").textContent = "محفوظ محليًا: " + S.bookings.length + " حجز · آخر مزامنة: " + (S.lastSync ? fmtDate(S.lastSync) : "—");
   $("set-version").textContent = "بناء " + new Date().toISOString().slice(0, 10);
+  $("set-theme").classList.toggle("on", document.documentElement.getAttribute("data-theme") === "dark");
+}
+
+/* ---------------- sheets ---------------- */
+function openSheet(html){
+  $("sheet-in").innerHTML = '<div class="grab"></div>' + html;
+  $("sheet-bg").classList.add("on");
+  $("sheet").classList.add("on");
+}
+function closeSheet(){
+  $("sheet-bg").classList.remove("on");
+  $("sheet").classList.remove("on");
+}
+function openBookingSheet(id){
+  var b = S.bookings.filter(function(x){ return x.id === id; })[0];
+  if (!b) return;
+  var st = statusOf(b), s = ST[st];
+  openSheet(
+    '<div class="row"><h2>' + esc(b.name || "بدون اسم") + '</h2><span class="spacer"></span><span class="badge ' + s.cls + '">' + s.label + "</span></div>" +
+    '<div class="bk-phone" style="margin:2px 0 10px">' + esc(b.phone || "") + "</div>" +
+    '<dl class="kv">' +
+      "<dt>الفرع</dt><dd>" + esc(b.branch || branchName(b.branchId) || "—") + "</dd>" +
+      "<dt>اليوم</dt><dd>" + esc(b.day || "—") + "</dd>" +
+      "<dt>الساعة</dt><dd>" + esc(b.time || "—") + "</dd>" +
+      "<dt>الخدمة</dt><dd>" + esc(b.service || "—") + "</dd>" +
+      "<dt>وصل من</dt><dd>" + esc(b.page || "—") + "</dd>" +
+      "<dt>وقت الحجز</dt><dd>" + esc(fmtDate(b.at)) + "</dd>" +
+    "</dl>" +
+    (b.msg ? '<div class="sheet-msg">' + esc(b.msg) + "</div>" : "") +
+    '<div class="row" style="margin-top:12px;gap:10px">' +
+      '<div class="field" style="flex:1;margin:0"><label for="sh-price">سعر الزيارة (جنيه)</label>' +
+        '<input class="inp" id="sh-price" inputmode="decimal" value="' + esc(b.price || "") + '"></div>' +
+      '<button class="btn" data-paid="' + esc(b.id) + '" style="margin-top:18px">' + (isPaid(b) ? "✓ اتحصل" : "علّم اتحصل") + "</button>" +
+    "</div>" +
+    '<div class="field" style="margin-top:12px"><label for="sh-note">ملاحظة العيادة (تتحفظ على Firebase)</label>' +
+      '<textarea class="inp note-area" id="sh-note">' + esc(b.clinicNote || "") + "</textarea>" +
+      '<div class="row" style="margin-top:6px"><button class="btn" data-note-save="' + esc(b.id) + '">حفظ الملاحظة والسعر</button></div></div>' +
+    '<div class="sheet-actions">' +
+      '<a class="btn wa" href="' + esc(waLink(b)) + '" target="_blank" rel="noopener">واتساب</a>' +
+      '<button class="btn ok" data-sheet-act="confirmed" data-id="' + esc(b.id) + '">تأكيد</button>' +
+      '<button class="btn" data-sheet-act="attended" data-id="' + esc(b.id) + '">حضر</button>' +
+      '<button class="btn" data-sheet-act="noshow" data-id="' + esc(b.id) + '">مجاش</button>' +
+      '<button class="btn red" data-sheet-act="cancelled" data-id="' + esc(b.id) + '">إلغاء</button>' +
+      '<button class="btn ghost" data-sheet-act="pending" data-id="' + esc(b.id) + '">رجّع لجديد</button>' +
+    "</div>");
+}
+function openPatientSheet(key){
+  var p = patients().filter(function(x){ return x.key === key; })[0];
+  if (!p) return;
+  openSheet(
+    '<div class="row"><h2>' + esc(p.name) + "</h2><span class=\"spacer\"></span>" +
+      '<span class="badge st-confirmed">' + p.items.length + " زيارة</span></div>" +
+    '<div class="bk-phone" style="margin:2px 0 6px">' + esc(p.phone) + "</div>" +
+    '<div class="row" style="margin-bottom:10px">' +
+      (p.phone ? '<a class="btn wa" href="https://wa.me/' + intlPhone(p.phone) + '" target="_blank" rel="noopener">واتساب</a>' : "") +
+    "</div>" +
+    '<div style="font-size:.8rem;color:var(--muted);margin:6px 0">كل الزيارات</div>' +
+    p.items.map(function(b){
+      var s = ST[statusOf(b)];
+      return '<div class="visit" data-open="' + esc(b.id) + '">' +
+        '<span class="vd">' + esc(b.day || fmtDate(b.at)) + "</span>" +
+        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(b.branch || branchName(b.branchId)) + (b.service ? " · " + esc(b.service) : "") + "</span>" +
+        '<span class="badge ' + s.cls + '">' + s.label + "</span></div>";
+    }).join(""));
+}
+function openDaySheet(key) {
+  var list = S.bookings.filter(function(b){ var p = parseDay(b); return p && keyOf(p) === key; })
+    .sort(function(a, b){ return (parseTime(a) == null ? 9999 : parseTime(a)) - (parseTime(b) == null ? 9999 : parseTime(b)); });
+  var d = new Date(key + "T12:00:00");
+  openSheet('<div class="row"><h2>' + WD[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()] + '</h2><span class="spacer"></span>' +
+    '<span class="badge st-confirmed">' + list.length + " حجز</span></div>" +
+    (list.length ? list.map(function(b){
+      var s = ST[statusOf(b)];
+      return '<div class="visit" data-open="' + esc(b.id) + '"><span class="vd">' + esc(b.time || "—") + "</span>" +
+        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(b.name || "") + " · " + esc(b.branch || "") + "</span>" +
+        '<span class="badge ' + s.cls + '">' + s.label + "</span></div>";
+    }).join("") : '<div class="empty">مفيش حجوزات اليوم ده.</div>'));
 }
 
 /* ---------------- actions ---------------- */
-async function setStatus(id, status, extra){
+async function patchBooking(id, patch, revert){
   var b = S.bookings.filter(function(x){ return x.id === id; })[0];
   if (!b) return;
-  var prev = { status: b.status, statusAt: b.statusAt };
-  var patch = Object.assign({ status: status, statusAt: new Date().toISOString() }, extra || {});
-  b.status = status; b.statusAt = patch.statusAt;
-  if (extra) Object.keys(extra).forEach(function(k){ b[k] = extra[k]; });
+  var prev = {};
+  Object.keys(patch).forEach(function(k){ prev[k] = b[k]; b[k] = patch[k]; });
   renderAll();
   try {
     await fsPatch(id, patch);
-    toast("اتحفظ ✓ " + (ST[status] ? ST[status].label : status));
+    toast("اتحفظ ✓");
   } catch(e) {
     if (e instanceof FsErr && e.status < 500 && e.status !== 401) {
-      b.status = prev.status; b.statusAt = prev.statusAt;
+      Object.keys(prev).forEach(function(k){ b[k] = prev[k]; });
       toast("محتاج صلاحية تعديل في Firebase — راجع الإعدادات");
       renderBanner();
     } else {
@@ -814,103 +1158,103 @@ async function setStatus(id, status, extra){
     renderAll();
   }
 }
-function openSheet(id){
-  var b = S.bookings.filter(function(x){ return x.id === id; })[0];
-  if (!b) return;
-  var st = statusOf(b), s = ST[st];
-  var bid = b.branchId || "";
-  $("sheet-in").innerHTML =
-    '<div class="grab"></div>' +
-    '<div class="row"><h2>' + esc(b.name || "بدون اسم") + '</h2><span class="spacer"></span><span class="badge ' + s.cls + '">' + s.label + "</span></div>" +
-    '<div class="bk-phone" style="margin:2px 0 10px">' + esc(b.phone || "") + "</div>" +
-    '<dl class="kv">' +
-      "<dt>الفرع</dt><dd>" + esc(b.branch || branchName(bid) || "—") + "</dd>" +
-      "<dt>اليوم</dt><dd>" + esc(b.day || "—") + "</dd>" +
-      "<dt>الساعة</dt><dd>" + esc(b.time || "—") + "</dd>" +
-      "<dt>الخدمة</dt><dd>" + esc(b.service || "—") + "</dd>" +
-      "<dt>وصل من</dt><dd>" + esc(b.page || "—") + "</dd>" +
-      "<dt>وقت الحجز</dt><dd>" + esc(fmtDate(b.at)) + "</dd>" +
-    "</dl>" +
-    (b.msg ? '<div class="sheet-msg">' + esc(b.msg) + "</div>" : "") +
-    '<div class="field" style="margin-top:12px"><label for="sh-note">ملاحظة العيادة (تتحفظ على Firebase)</label>' +
-      '<textarea class="inp note-area" id="sh-note">' + esc(b.clinicNote || "") + "</textarea>" +
-      '<div class="row" style="margin-top:6px"><button class="btn" data-note-save="' + esc(b.id) + '">حفظ الملاحظة</button></div></div>' +
-    '<div class="sheet-actions">' +
-      '<a class="btn wa" href="' + esc(waLink(b)) + '" target="_blank" rel="noopener">واتساب</a>' +
-      '<button class="btn ok" data-sheet-act="confirmed" data-id="' + esc(b.id) + '">تأكيد</button>' +
-      '<button class="btn" data-sheet-act="attended" data-id="' + esc(b.id) + '">حضر</button>' +
-      '<button class="btn" data-sheet-act="noshow" data-id="' + esc(b.id) + '">مجاش</button>' +
-      '<button class="btn red" data-sheet-act="cancelled" data-id="' + esc(b.id) + '">إلغاء</button>' +
-      '<button class="btn ghost" data-sheet-act="pending" data-id="' + esc(b.id) + '">رجّع لجديد</button>' +
-    "</div>";
-  $("sheet-bg").classList.add("on");
-  $("sheet").classList.add("on");
+function setStatus(id, status){
+  return patchBooking(id, { status: status, statusAt: new Date().toISOString() });
 }
-function closeSheet(){
-  $("sheet-bg").classList.remove("on");
-  $("sheet").classList.remove("on");
+
+/* ---------------- exports ---------------- */
+function download(name, text, mime){
+  var blob = new Blob([text], { type: mime || "text/plain" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
 }
 
 /* ---------------- events ---------------- */
 function bind(){
-  // auth
   $("btn-login").addEventListener("click", doAuth.bind(null, false));
   $("btn-signup").addEventListener("click", doAuth.bind(null, true));
   $("a-pass").addEventListener("keydown", function(e){ if (e.key === "Enter") doAuth(false); });
   $("btn-logout").addEventListener("click", signOutLocal);
-  $("btn-refresh").addEventListener("click", function(){ sync({ toast: true }); if (S.view === "settings") renderSettings(); });
+  $("btn-refresh").addEventListener("click", function(){ sync({ toast: true }); });
+  $("btn-theme").addEventListener("click", function(){ applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); });
+  $("btn-print").addEventListener("click", function(){ window.print(); });
 
-  // tabs
   $("tabs").addEventListener("click", function(e){
     var b = e.target.closest("button[data-tab]");
     if (b) go(b.getAttribute("data-tab"));
   });
 
-  // filters
   $("chips-status").addEventListener("click", function(e){ var b = e.target.closest("[data-st]"); if (b){ S.st = b.getAttribute("data-st"); renderBookings(); } });
   $("chips-when").addEventListener("click", function(e){ var b = e.target.closest("[data-when]"); if (b){ S.when = b.getAttribute("data-when"); renderBookings(); } });
   $("chips-branch").addEventListener("click", function(e){ var b = e.target.closest("[data-branch]"); if (b){ S.branch = b.getAttribute("data-branch"); renderBookings(); } });
   $("bk-search").addEventListener("input", function(){ S.q = this.value.trim(); renderBookings(); });
   $("pt-search").addEventListener("input", function(){ S.ptq = this.value.trim(); renderPatients(); });
+  $("money-month").addEventListener("change", function(){ S.moneyMonth = this.value || monthKeyNow(); renderMoney(); });
+  $("cal-prev").addEventListener("click", function(){ S.cal.m--; if (S.cal.m < 0) { S.cal.m = 11; S.cal.y--; } renderCal(); });
+  $("cal-next").addEventListener("click", function(){ S.cal.m++; if (S.cal.m > 11) { S.cal.m = 0; S.cal.y++; } renderCal(); });
+  $("cal-today").addEventListener("click", function(){ var n = new Date(); S.cal = { y: n.getFullYear(), m: n.getMonth() }; renderCal(); });
 
-  // booking list actions
   $("bk-list").addEventListener("click", function(e){
     var act = e.target.closest("[data-act]");
     if (act) {
       e.stopPropagation();
-      var id = act.getAttribute("data-id");
-      if (act.getAttribute("data-act") === "confirm") setStatus(id, "confirmed");
-      if (act.getAttribute("data-act") === "attended") setStatus(id, "attended");
-      if (act.getAttribute("data-act") === "cancel") setStatus(id, "cancelled");
+      var id = act.getAttribute("data-id"), a = act.getAttribute("data-act");
+      setStatus(id, a === "confirm" ? "confirmed" : a === "cancel" ? "cancelled" : a);
       return;
     }
     if (e.target.closest("a[data-stop]")) return;
     var card = e.target.closest("[data-open]");
-    if (card) openSheet(card.getAttribute("data-open"));
+    if (card) openBookingSheet(card.getAttribute("data-open"));
   });
   $("pt-list").addEventListener("click", function(e){
     var p = e.target.closest("[data-patient]");
-    if (!p) return;
-    var pt = patients().filter(function(x){ return x.key === p.getAttribute("data-patient"); })[0];
-    if (pt && pt.items[0]) { go("bookings"); openSheet(pt.items[0].id); }
+    if (p) openPatientSheet(p.getAttribute("data-patient"));
+  });
+  $("cal-grid").addEventListener("click", function(e){
+    var c = e.target.closest("[data-day]");
+    if (c) openDaySheet(c.getAttribute("data-day"));
+  });
+  $("agenda").addEventListener("click", function(e){
+    if (e.target.closest("a[data-stop]")) return;
+    var it = e.target.closest("[data-open]");
+    if (it) openBookingSheet(it.getAttribute("data-open"));
+  });
+  $("pending-list").addEventListener("click", function(e){
+    if (e.target.closest("a[data-stop]")) return;
+    var it = e.target.closest("[data-open]");
+    if (it) openBookingSheet(it.getAttribute("data-open"));
+  });
+  $("money-unpaid").addEventListener("click", function(e){
+    var it = e.target.closest("[data-open]");
+    if (it) openBookingSheet(it.getAttribute("data-open"));
   });
   $("sheet-bg").addEventListener("click", closeSheet);
   $("sheet").addEventListener("click", function(e){
     var a = e.target.closest("[data-sheet-act]");
-    if (a) {
-      var id = a.getAttribute("data-id"), st = a.getAttribute("data-sheet-act");
-      setStatus(id, st).then(function(){ closeSheet(); });
-      return;
-    }
+    if (a) { setStatus(a.getAttribute("data-id"), a.getAttribute("data-sheet-act")).then(closeSheet); return; }
     var ns = e.target.closest("[data-note-save]");
     if (ns) {
       var nid = ns.getAttribute("data-note-save");
       var note = $("sh-note").value.trim();
-      var b = S.bookings.filter(function(x){ return x.id === nid; })[0];
-      if (b) b.clinicNote = note;
-      fsPatch(nid, { clinicNote: note }).then(function(){ toast("الملاحظة اتحفظت ✓"); })
-        .catch(function(){ queuePatch(nid, { clinicNote: note }); toast("هتتزامن لما النت يرجع"); });
+      var price = $("sh-price") ? $("sh-price").value.trim() : undefined;
+      var patch = { clinicNote: note };
+      if (price !== undefined) patch.price = price;
+      patchBooking(nid, patch);
+      return;
     }
+    var pd = e.target.closest("[data-paid]");
+    if (pd) {
+      var pid = pd.getAttribute("data-paid");
+      var bb = S.bookings.filter(function(x){ return x.id === pid; })[0];
+      var price2 = $("sh-price") ? $("sh-price").value.trim() : "";
+      patchBooking(pid, { paid: isPaid(bb) ? "0" : "1", price: price2 }).then(function(){ openBookingSheet(pid); });
+      return;
+    }
+    var op = e.target.closest(".visit[data-open]");
+    if (op) { openBookingSheet(op.getAttribute("data-open")); return; }
   });
   $("btn-copy-rules").addEventListener("click", function(){
     var t = rulesText();
@@ -922,13 +1266,16 @@ function bind(){
       ta.remove();
     }
   });
-  $("btn-export").addEventListener("click", function(){
-    var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), bookings: S.bookings }, null, 1)], { type: "application/json" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "karim-os-bookings-" + dayKey() + ".json";
-    a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  $("btn-export-json").addEventListener("click", function(){
+    download("karim-os-bookings-" + dayKey() + ".json",
+      JSON.stringify({ exportedAt: new Date().toISOString(), bookings: S.bookings }, null, 1), "application/json");
+  });
+  $("btn-export-csv").addEventListener("click", function(){
+    var cols = ["name", "phone", "branch", "day", "time", "service", "status", "price", "paid", "at", "clinicNote"];
+    var lines = [cols.join(",")].concat(S.bookings.map(function(b){
+      return cols.map(function(c){ return '"' + String(b[c] == null ? "" : b[c]).replace(/"/g, '""') + '"'; }).join(",");
+    }));
+    download("karim-os-bookings-" + dayKey() + ".csv", "\ufeff" + lines.join("\r\n"), "text/csv");
   });
   $("btn-clearcache").addEventListener("click", function(){
     try { localStorage.removeItem(CACHE_KEY); localStorage.removeItem(CACHE_AT); } catch(e){}
@@ -937,8 +1284,8 @@ function bind(){
     toast("الكاش اتمسح — هيعيد المزامنة");
     sync();
   });
+  $("set-theme").addEventListener("click", function(){ applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); });
 
-  // visibility + network
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && S.auth) sync(); });
   window.addEventListener("online", function(){ if (S.auth) sync(); });
   window.addEventListener("focus", function(){ if (S.auth) sync(); });
@@ -963,9 +1310,9 @@ async function doAuth(isSignup){
 
 /* ---------------- boot ---------------- */
 function boot(){
+  applyTheme(currentTheme());
   bind();
-  if (loadAuth()) { showApp(); }
-  else { showAuth(); }
+  if (loadAuth()) showApp(); else showAuth();
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
     navigator.serviceWorker.register("sw.js").catch(function(){});
   }

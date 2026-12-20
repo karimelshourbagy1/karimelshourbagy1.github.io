@@ -1628,6 +1628,19 @@ async function doAuth(isSignup){
   }
 }
 
+/* ---------------- embedded SSO: the clinic system (/clinic/) shares its Firebase login (same origin only) ---------------- */
+window.addEventListener("message", function(e){
+  if (e.origin !== location.origin) return;
+  var d = e.data;
+  if (!d || typeof d !== "object") return;
+  if (d.type === "kos-sso" && d.auth && d.auth.idToken && d.auth.refreshToken) {
+    saveAuth({ email: d.auth.email || "", idToken: d.auth.idToken, refreshToken: d.auth.refreshToken, expiresIn: d.auth.expiresIn || 3600 });
+    showApp();
+  } else if (d.type === "kos-sync" && S.auth) {
+    sync();
+  }
+});
+
 /* ---------------- boot ---------------- */
 function boot(){
   applyTheme(currentTheme());

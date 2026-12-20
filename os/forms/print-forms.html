@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نماذج التشغيل والطباعة — عيادة د. كريم عماد السيد عمر الشوربجي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #111827; --muted: #4b5563; --line: #9ca3af; --line-strong: #374151;
+      --bg-head: #0f3d4c; --bg-head-text: #ffffff; --bg-sub: #edf4f6; --bg-soft: #f8fafc;
+      --warn-bg: #fff5f5; --warn-border: #991b1b; --warn-ink: #7f1d1d;
+    }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body {
+      margin: 0; padding: 0; font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+      color: var(--ink); background: #e5e7eb; direction: rtl;
+    }
+    .screen-toolbar {
+      position: sticky; top: 0; z-index: 100; background: #0f2933; color: #f9fafb;
+      padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.25); font-size: 13px;
+    }
+    .screen-toolbar .hint { color: #d1fae5; font-size: 12px; }
+    .print-btn {
+      background: #0d9488; color: #fff; border: none; border-radius: 6px; padding: 8px 16px;
+      font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .print-btn:hover { background: #0f766e; }
+    @page { size: A4 portrait; margin: 0; }
+    @page portrait_page { size: A4 portrait; margin: 0; }
+    @page landscape_page { size: A4 landscape; margin: 0; }
+    .pages-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 18px 0 30px; }
+    .sheet {
+      background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.14); padding: 8mm 9.5mm 7mm;
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden; position: relative;
+    }
+    .sheet.portrait { page: portrait_page; width: 210mm; height: 296mm; }
+    .sheet.landscape { page: landscape_page; width: 297mm; height: 209mm; }
+    .sheet:not(:last-child) { break-after: page; page-break-after: always; }
+    .sheet:last-child { break-after: auto; page-break-after: auto; }
+    .sheet-body { display: flex; flex-direction: column; gap: 3mm; }
+    .doc-header {
+      border-bottom: 2px solid var(--bg-head); padding-bottom: 2.2mm; display: flex;
+      align-items: flex-end; justify-content: space-between; gap: 8px;
+    }
+    .doc-header .brand { display: flex; flex-direction: column; gap: 1px; }
+    .doc-header .clinic-name { font-size: 13px; font-weight: 800; color: var(--bg-head); line-height: 1.25; }
+    .doc-header .clinic-sub { font-size: 8.7px; color: var(--muted); font-weight: 600; line-height: 1.2; }
+    .doc-header .form-badge { background: var(--bg-head); color: var(--bg-head-text); padding: 4px 10px; border-radius: 4px; text-align: center; min-width: 190px; }
+    .doc-header .form-badge .form-title { font-size: 11px; font-weight: 800; line-height: 1.25; display: block; }
+    .doc-header .form-badge .form-code { font-size: 8px; opacity: .9; direction: ltr; display: block; }
+    .section-title {
+      background: var(--bg-sub); border-right: 3px solid var(--bg-head); padding: 2.5px 8px;
+      font-size: 9.6px; font-weight: 800; color: var(--bg-head); display: flex;
+      justify-content: space-between; align-items: center; line-height: 1.3;
+    }
+    .section-title span.note { font-size: 8px; font-weight: 600; color: #7f1d1d; }
+    .alert-box { border: 1.2px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-ink); padding: 3.5px 8px; border-radius: 3px; font-size: 8.5px; line-height: 1.4; font-weight: 600; }
+    .rule-box { border: 1px dashed var(--line-strong); background: var(--bg-soft); padding: 3.5px 8px; border-radius: 3px; font-size: 8.2px; line-height: 1.38; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5px; line-height: 1.25; }
+    th, td { border: .75px solid var(--line); padding: 2.8px 4px; vertical-align: middle; text-align: center; word-wrap: break-word; }
+    th { background: #e9eff2; color: #102a36; font-weight: 700; font-size: 8.1px; }
+    td.right, th.right { text-align: right; }
+    td.left { text-align: left; direction: ltr; }
+    .meta-table td { padding: 3.2px 6px; text-align: right; font-size: 8.4px; }
+    .meta-table td.lbl { background: var(--bg-soft); font-weight: 700; color: #1f2937; width: 16%; white-space: nowrap; }
+    .meta-table td.val { width: 34%; }
+    .meta-table.cols-6 td.lbl { width: 12%; }
+    .meta-table.cols-6 td.val { width: 21.33%; }
+    .laser-rows td { height: 8.4mm; padding: 1.5px 2.5px; font-size: 7.9px; }
+    .laser-rows tr.calib-row td { background: #f9fafb; font-weight: 700; }
+    .compact-table td { height: 6.8mm; padding: 2px 5px; font-size: 8.3px; }
+    .memo-row td { background: #f8fafc; color: #374151; font-size: 7.9px; font-style: italic; }
+    .total-row td { background: #edf4f6; font-weight: 800; color: #0f2933; border-top: 1.3px solid var(--line-strong); border-bottom: 1.3px solid var(--line-strong); }
+    .offline-rows td { height: 9.2mm; padding: 2px 3.5px; font-size: 8.3px; }
+    .offline-rows th { font-size: 8.2px; padding: 3.8px 3px; }
+    .chk { display: inline-block; font-size: 10px; margin-left: 2px; font-weight: 400; }
+    .chk-group { white-space: nowrap; font-size: 8px; }
+    .inline-line { display: inline-block; border-bottom: .9px dotted #4b5563; min-width: 75px; height: 10px; margin: 0 3px; }
+    .inline-line.wide { min-width: 140px; }
+    .inline-line.xl { width: 76%; }
+    .checklist-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px 10px; border: .75px solid var(--line);
+      padding: 5px 8px; background: var(--bg-soft); font-size: 8.2px; line-height: 1.35;
+    }
+    .cash-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 8.3px; margin-top: 2px; }
+    .cash-summary .box { border: .8px solid var(--line-strong); padding: 4px 7px; border-radius: 3px; background: #fff; line-height: 1.5; }
+    .cash-summary .box strong { display: block; color: var(--bg-head); font-size: 8.2px; }
+    .declaration { border: .8px solid var(--line-strong); border-right: 3px solid var(--bg-head); background: var(--bg-soft); padding: 4.5px 8px; font-size: 8.2px; line-height: 1.45; }
+    .sheet-footer-wrap { display: flex; flex-direction: column; gap: 2.5mm; }
+    .signatures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; font-size: 8.4px; }
+    .sig-box { border: .75px solid var(--line); border-radius: 3px; padding: 4px 6px 6px; background: #fff; }
+    .sig-box .sig-role { font-weight: 700; color: var(--bg-head); font-size: 8.2px; margin-bottom: 10px; }
+    .sig-box .sig-line { border-top: .8px dotted var(--line-strong); padding-top: 2px; color: var(--muted); font-size: 7.4px; }
+    .page-meta-footer { border-top: .6px solid #cbd5e1; padding-top: 2px; display: flex; justify-content: space-between; font-size: 7.5px; color: var(--muted); }
+    .ltr { direction: ltr; unicode-bidi: isolate; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    .notes-lines { border: .75px solid var(--line); padding: 4px 7px; min-height: 12mm; font-size: 8.2px; display: flex; flex-direction: column; justify-content: space-between; }
+    .notes-lines .dotted { border-bottom: .7px dotted #9ca3af; height: 5mm; }
+    @media print {
+      html, body { background: #fff; }
+      .no-print { display: none !important; }
+      .pages-wrap { padding: 0; gap: 0; display: block; }
+      .sheet { box-shadow: none; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="screen-toolbar no-print">
+    <div>
+      <strong>حزمة نماذج التشغيل والطباعة (A4 — 3 صفحات):</strong>
+      <span class="hint">صفحة 1 و2 عمودي (Portrait) | صفحة 3 أفقي (Landscape) — فعّل Background graphics واضبط Margins: None وألغِ Headers and footers.</span>
+    </div>
+    <button class="print-btn" onclick="window.print()">طباعة النماذج الثلاثة (A4)</button>
+  </div>
+
+  <div class="pages-wrap">
+
+    <!-- ============ الصفحة 1: سجل عداد نبضات الليزر اليومي ============ -->
+    <section class="sheet portrait" id="form-laser-shots">
+      <div class="sheet-body">
+        <header class="doc-header">
+          <div class="brand">
+            <div class="clinic-name">عيادة د. كريم عماد السيد عمر الشوربجي</div>
+            <div class="clinic-sub">الأمراض الجلدية والتناسلية وأمراض الذكورة والليزر والتجميل — سجل تشغيلي داخلي مقفول</div>
+          </div>
+          <div class="form-badge">
+            <span class="form-title">سجل عداد نبضات الليزر اليومي</span>
+            <span class="form-code">FORM-LSR-01 | device_shot_logs</span>
+          </div>
+        </header>
+
+        <table class="meta-table">
+          <tr>
+            <td class="lbl">الفرع</td><td class="val"></td>
+            <td class="lbl">التاريخ</td><td class="val ltr" style="text-align:center;">___ / ___ / 202___</td>
+          </tr>
+          <tr>
+            <td class="lbl">اسم الجهاز والموديل</td><td class="val"></td>
+            <td class="lbl">كود المورد (<span class="ltr">resource_id</span>)</td><td class="val"></td>
+          </tr>
+          <tr>
+            <td class="lbl">الطول الموجي (<span class="ltr">nm</span>)</td><td class="val"></td>
+            <td class="lbl">حد الصيانة / اللمبة (<span class="ltr">Shots</span>)</td><td class="val"></td>
+          </tr>
+          <tr>
+            <td class="lbl">الأخصائية المناوبة</td><td class="val"></td>
+            <td class="lbl">الطبيب المشرف</td><td class="val" style="font-weight:700;">د. كريم عماد الشوربجي</td>
+          </tr>
+        </table>
+
+        <div class="section-title">
+          <span>أ. فحص جاهزية الجهاز وبداية اليوم (<span class="ltr">Opening Check</span>)</span>
+          <span class="note">يُستكمل قبل أول حالة يوميًا</span>
+        </div>
+        <table class="compact-table">
+          <thead>
+            <tr><th style="width:46%;" class="right">بند الفحص</th><th style="width:16%;">الحالة</th><th style="width:38%;" class="right">ملاحظات / قراءة</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="right">نظافة وسلامة العدسة (<span class="ltr">Handpiece</span>) وكفاءة التبريد</td><td class="chk-group"><span class="chk">☐</span> سليم &nbsp;<span class="chk">☐</span> خلل</td><td class="right"></td></tr>
+            <tr><td class="right">توفر ونظافة نظارات الحماية المطابقة للطول الموجي</td><td class="chk-group"><span class="chk">☐</span> متوفر &nbsp;<span class="chk">☐</span> ناقص</td><td class="right"></td></tr>
+            <tr><td class="right">خلو الغرفة من أسطح عاكسة أو معوقات أمان</td><td class="chk-group"><span class="chk">☐</span> آمن &nbsp;<span class="chk">☐</span> تنبيه</td><td class="right"></td></tr>
+            <tr><td class="right">إجراء <span class="ltr">Warm-up</span> أو معايرة أولية (تُحسب ضمن النبضات)</td><td class="chk-group"><span class="chk">☐</span> تم &nbsp;<span class="chk">☐</span> لا</td><td class="right">عدد نبضات المعايرة:</td></tr>
+            <tr class="total-row"><td class="right">قراءة العداد الافتتاحية (<span class="ltr">Opening Shots</span>)</td><td>الوقت: <span class="ltr">___:___</span></td><td class="right">العداد:</td></tr>
+          </tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; font-size:8.2px; padding:1px 4px;">
+          <div><strong>توقيع الأخصائية عند الفتح:</strong> <span class="inline-line wide"></span></div>
+          <div><strong>توقيع الشاهد / الريسبشن:</strong> <span class="inline-line wide"></span></div>
+        </div>
+
+        <div class="section-title">
+          <span>ب. جدول الجلسات والنبضات التفصيلي (<span class="ltr">laser_sessions</span>)</span>
+          <span class="note">ممنوع كتابة أسماء المرضى — رقم التذكرة فقط</span>
+        </div>
+        <table class="laser-rows">
+          <thead>
+            <tr>
+              <th style="width:4%;">م</th><th style="width:8%;">التذكرة</th><th style="width:7%;">الوقت</th>
+              <th style="width:5.5%;"><span class="ltr">Fitz.</span></th><th style="width:6.5%;">أمان أحمر</th>
+              <th style="width:7%;"><span class="ltr">Test Patch</span></th><th style="width:11%;">المنطقة</th>
+              <th style="width:10%;"><span class="ltr">nm / Spot</span></th><th style="width:10.5%;"><span class="ltr">Fluence / ms</span></th>
+              <th style="width:8%;">النبضات</th><th style="width:14.5%;">استجابة الجلد / ملاحظات</th><th style="width:8%;">التوقيع</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>01</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>02</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>03</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>04</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>05</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>06</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>07</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>08</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>09</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>10</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>11</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>12</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="calib-row"><td>—</td><td>معايرة</td><td></td><td>—</td><td>—</td><td>—</td><td>اختبار جهاز</td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+
+        <div class="section-title">
+          <span>ج. التسوية الختامية وإقفال العداد (<span class="ltr">Closing Reconciliation</span>)</span>
+          <span class="note">ورقة مستقلة لكل جهاز ولكل يوم</span>
+        </div>
+        <table class="compact-table">
+          <tbody>
+            <tr><td class="right" style="width:52%; font-weight:700;">قراءة العداد الإغلاقية (<span class="ltr">Closing Shots</span>)</td><td class="right" style="width:28%;"></td><td style="width:20%;">الوقت: <span class="ltr">___:___</span></td></tr>
+            <tr><td class="right"><strong>إجمالي استهلاك العداد الفعلي</strong> (<span class="ltr">Closing − Opening</span>)</td><td class="right"></td><td>نبضة</td></tr>
+            <tr><td class="right"><strong>مجموع نبضات الجلسات + المعايرة</strong> (من الجدول أعلاه)</td><td class="right"></td><td>نبضة</td></tr>
+            <tr><td class="right"><strong>الفرق غير المبرر</strong> (الاستهلاك الفعلي − مجموع الجدول)</td><td class="right"></td><td>نبضة</td></tr>
+            <tr class="total-row"><td class="right">نسبة الانحراف (%) = (الفرق ÷ الاستهلاك الفعلي × 100)</td><td class="right"></td><td class="ltr">%</td></tr>
+            <tr><td class="right">المتبقي حتى موعد الصيانة الدورية / تغيير اللمبة</td><td class="right"></td><td>نبضة</td></tr>
+          </tbody>
+        </table>
+
+        <div class="rule-box">
+          <strong>قاعدة التصعيد الإلزامية:</strong> عند وجود فرق غير مبرر <strong>يزيد عن 5%</strong> (أو الحد الداخلي المعتمد)، أو كود عطل، أو رد فعل جلدي غير معتاد ← تُسجّل الواقعة فورًا أدناه ويُخطر د. كريم قبل إغلاق اليوم. يُحظر بدء أي جلسة قبل اجتياز بنود الأمان الأحمر الخمسة وتوقيع موافقة <span class="ltr">laser_safety</span>.
+        </div>
+
+        <div class="notes-lines">
+          <div style="font-weight:700; color:#1f2937;">ملاحظات فنية أو أعطال أو حوادث:</div>
+          <div class="dotted"></div>
+          <div class="dotted"></div>
+        </div>
+      </div>
+
+      <footer class="sheet-footer-wrap">
+        <div class="signatures">
+          <div class="sig-box"><div class="sig-role">الأخصائية المناوبة</div><div class="sig-line">الاسم / التوقيع</div></div>
+          <div class="sig-box"><div class="sig-role">مراجعة مدير الشيفت</div><div class="sig-line">الاسم / التوقيع</div></div>
+          <div class="sig-box"><div class="sig-role">اعتماد د. كريم عماد الشوربجي</div><div class="sig-line">التوقيع / التاريخ</div></div>
+        </div>
+        <div class="page-meta-footer">
+          <span>نموذج 1 من 3 — يُحفظ في ملف الجهاز بعد المراجعة والإدخال</span>
+          <span class="ltr">A4 Portrait | v1.0-2026 | Specialty Clinic OS</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ============ الصفحة 2: محضر إقفال الشيفت ============ -->
+    <section class="sheet portrait" id="form-shift-close">
+      <div class="sheet-body">
+        <header class="doc-header">
+          <div class="brand">
+            <div class="clinic-name">عيادة د. كريم عماد السيد عمر الشوربجي</div>
+            <div class="clinic-sub">الأمراض الجلدية والتناسلية وأمراض الذكورة والليزر والتجميل — يُحرر بنسختين (الخزينة / الريسبشن)</div>
+          </div>
+          <div class="form-badge">
+            <span class="form-title">محضر إقفال الشيفت وتسليم العهدة</span>
+            <span class="form-code">FORM-FIN-02 | shift-close</span>
+          </div>
+        </header>
+
+        <table class="meta-table">
+          <tr><td class="lbl">الفرع</td><td class="val"></td><td class="lbl">التاريخ</td><td class="val ltr" style="text-align:center;">___ / ___ / 202___</td></tr>
+          <tr><td class="lbl">الشيفت</td><td class="val"><span class="chk">☐</span> صباحي &nbsp;&nbsp;&nbsp; <span class="chk">☐</span> مسائي</td><td class="lbl">الوقت (من / إلى)</td><td class="val ltr" style="text-align:center;">___:___ &rarr; ___:___</td></tr>
+          <tr><td class="lbl">المسلِّم (الريسبشن)</td><td class="val"></td><td class="lbl">المستلِم / المحاسب</td><td class="val"></td></tr>
+          <tr><td class="lbl">رقم تقرير النظام</td><td class="val"></td><td class="lbl">رقم محضر الطوارئ (إن وُجد)</td><td class="val"></td></tr>
+        </table>
+
+        <div class="section-title"><span>أ. ملخص حركة المواعيد خلال الشيفت</span><span class="note">مطابق لإحصائيات R1 / R2</span></div>
+        <table class="compact-table">
+          <thead><tr><th>إجمالي المجدولة</th><th>الحاضر (<span class="ltr">Completed / In</span>)</th><th>ملغي مسبقًا</th><th>غياب (<span class="ltr">No-Show</span>)</th><th>منتهي المهلة (<span class="ltr">hold_expired</span>)</th><th>تذاكر يدوية (<span class="ltr">M-xx</span>)</th></tr></thead>
+          <tbody><tr><td style="height:9mm;"></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+        </table>
+
+        <div class="section-title"><span>ب. مطابقة التحصيل حسب وسيلة الدفع (بالجنيه المصري <span class="ltr">EGP</span>)</span><span class="note">لا يُعتمد أي InstaPay إلا بعد التحقق من كشف البنك</span></div>
+        <table class="compact-table">
+          <thead>
+            <tr><th style="width:36%;" class="right">وسيلة الدفع (<span class="ltr">payment_method</span>)</th><th style="width:8%;">العدد</th><th style="width:14%;">مسجّل بالنظام</th><th style="width:14%;">الفعلي / البنك</th><th style="width:10%;">الفرق (+/-)</th><th style="width:18%;" class="right">رقم <span class="ltr">POS Batch</span> / ملاحظة</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="right"><strong>1. كاش صافي (<span class="ltr">cash</span>)</strong> (المحصّل − المصروف − المرتجع)</td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="right"><strong>2. بطاقات بنكية (<span class="ltr">card_paymob / POS</span>)</strong></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="right"><strong>3. محافظ إلكترونية (<span class="ltr">wallet_paymob</span>)</strong></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="right"><strong>4. فوري (<span class="ltr">fawry</span>)</strong></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="right"><strong>5. <span class="ltr">InstaPay</span> معتمد فقط (<span class="ltr">verified</span>)</strong></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="total-row"><td class="right">إجمالي المحصّل النقدي والبنكي (بنود 1 إلى 5)</td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="memo-row"><td class="right">للمتابعة غير النقدية: رصيد باقات مستخدم (<span class="ltr">package_credit</span>)</td><td></td><td></td><td>—</td><td>—</td><td class="right">جلسات منفّذة</td></tr>
+            <tr class="memo-row"><td class="right">للمتابعة غير النقدية: رصيد عيادة (<span class="ltr">clinic_credit</span>)</td><td></td><td></td><td>—</td><td>—</td><td class="right">مرحل مسبقًا</td></tr>
+            <tr class="memo-row"><td class="right">للمعلومية: مبيعات باقات ليزر جديدة مؤجلة (<span class="ltr">Deferred</span>)</td><td></td><td></td><td>—</td><td>—</td><td class="right">التزام مستقبلي</td></tr>
+            <tr class="memo-row"><td class="right">للمعلومية: إيصالات <span class="ltr">InstaPay</span> قيد المراجعة (<span class="ltr">under_review</span>)</td><td></td><td></td><td>—</td><td>—</td><td class="right">لا تُحتسب حتى الاعتماد</td></tr>
+          </tbody>
+        </table>
+
+        <div class="section-title"><span>ج. المصروفات النثرية والمرتجعات النقدية المعتمدة من الدرج</span><span class="note">بدون كتابة أسماء مرضى سريين</span></div>
+        <table class="compact-table">
+          <thead><tr><th style="width:5%;">م</th><th style="width:39%;" class="right">البيان</th><th style="width:14%;">نوع الحركة</th><th style="width:15%;">رقم الإيصال / الإذن</th><th style="width:13%;">المبلغ (<span class="ltr">EGP</span>)</th><th style="width:14%;">موافقة د. كريم</th></tr></thead>
+          <tbody>
+            <tr><td>01</td><td class="right"></td><td class="chk-group"><span class="chk">☐</span> مصروف <span class="chk">☐</span> مرتجع</td><td></td><td></td><td></td></tr>
+            <tr><td>02</td><td class="right"></td><td class="chk-group"><span class="chk">☐</span> مصروف <span class="chk">☐</span> مرتجع</td><td></td><td></td><td></td></tr>
+            <tr><td>03</td><td class="right"></td><td class="chk-group"><span class="chk">☐</span> مصروف <span class="chk">☐</span> مرتجع</td><td></td><td></td><td></td></tr>
+            <tr><td>04</td><td class="right"></td><td class="chk-group"><span class="chk">☐</span> مصروف <span class="chk">☐</span> مرتجع</td><td></td><td></td><td></td></tr>
+            <tr class="total-row"><td colspan="4" class="right">إجمالي المصروفات والمرتجعات النقدية</td><td></td><td>—</td></tr>
+          </tbody>
+        </table>
+
+        <div class="section-title"><span>د. جرد فئات العملة النقدية بالدرج (<span class="ltr">Cash Count</span>)</span></div>
+        <table class="compact-table">
+          <thead><tr><th style="width:13%;">الفئة</th><th>200 ج</th><th>100 ج</th><th>50 ج</th><th>20 ج</th><th>10 ج</th><th>5 ج</th><th>فكة / عملات</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:700; background:#f8fafc;">العدد</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td style="font-weight:700; background:#f8fafc;">القيمة (<span class="ltr">EGP</span>)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <div class="cash-summary">
+          <div class="box"><strong>إجمالي النقدية الفعلية بالدرج:</strong><span class="inline-line wide"></span> ج.م</div>
+          <div class="box"><strong>يُخصم: عهدة فكة ثابتة مرحّلة للشيفت التالي:</strong><span class="inline-line wide"></span> ج.م</div>
+          <div class="box" style="background:#edf4f6;"><strong>صافي النقد المسلّم للخزينة / د. كريم:</strong><span class="inline-line" style="min-width:65px;"></span> ج.م<span style="font-size:7.6px; display:block;">مطابق لبند 1 + الافتتاحي؟ <span class="chk">☐</span> نعم <span class="chk">☐</span> لا</span></div>
+        </div>
+
+        <div class="notes-lines" style="min-height:11mm;">
+          <div style="font-weight:700; color:#1f2937;">تفسير أي فروق / عجز / زيادة أو ملاحظات التسليم:</div>
+          <div class="dotted"></div>
+        </div>
+
+        <div class="declaration">
+          <strong>إقرار التسليم والمطابقة:</strong> أقرّ بمطابقة إجمالي الكاش الفعلي وإيصال تسوية ماكينة الفيزا (<span class="ltr">POS Batch</span>) وتحويلات <span class="ltr">InstaPay</span> مع كشف الحساب البنكي الرسمي للعيادة، وخلو المحضر والمرفقات من أي تشخيصات أو بيانات سرية للمرضى، وبإتمام <strong>تسجيل الخروج (<span class="ltr">Logout</span>)</strong> من حسابات <span class="ltr">R1 / R2 / R4</span> قبل مغادرة المكتب.
+        </div>
+      </div>
+
+      <footer class="sheet-footer-wrap">
+        <div class="signatures">
+          <div class="sig-box"><div class="sig-role">المسلِّم (الريسبشن)</div><div class="sig-line">الاسم / التوقيع</div></div>
+          <div class="sig-box"><div class="sig-role">المستلِم / المحاسب</div><div class="sig-line">الاسم / التوقيع</div></div>
+          <div class="sig-box"><div class="sig-role">اعتماد د. كريم عماد الشوربجي</div><div class="sig-line">التوقيع / التاريخ</div></div>
+        </div>
+        <div class="page-meta-footer">
+          <span>نموذج 2 من 3 — يُحفظ مع إيصال تسوية الفيزا ومرفقات المصروفات</span>
+          <span class="ltr">A4 Portrait | v1.0-2026 | Specialty Clinic OS</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ============ الصفحة 3: كشف الطوارئ الورقي (Landscape) ============ -->
+    <section class="sheet landscape" id="form-offline-log">
+      <div class="sheet-body">
+        <header class="doc-header">
+          <div class="brand">
+            <div class="clinic-name">عيادة د. كريم عماد السيد عمر الشوربجي — كشف الطوارئ الورقي</div>
+            <div class="clinic-sub">الأمراض الجلدية والتناسلية وأمراض الذكورة والليزر والتجميل — يُحفظ مغلقًا داخل حقيبة الطوارئ الورقية (<span class="ltr">Offline Grab-Bag</span>)</div>
+          </div>
+          <div class="form-badge" style="min-width:220px;">
+            <span class="form-title">كشف التشغيل الورقي في الطوارئ</span>
+            <span class="form-code">FORM-EMG-03 | Offline Contingency Log</span>
+          </div>
+        </header>
+
+        <div class="alert-box">
+          تنبيه خصوصية إلزامي: يُمنع تمامًا كتابة أي تشخيص أو اسم مرض أو ذكر تخصص الذكورة / التناسلية في هذا الكشف. للحالات السرية اكتب الرمز (<span class="ltr">V</span>) فقط في خانة النوع، واستخدم كودًا بديلًا أو رقم الموبايل، وتُحفظ ملاحظات الطبيب في ظرف مقفول لدى د. كريم مباشرةً.
+        </div>
+
+        <table class="meta-table cols-6">
+          <tr>
+            <td class="lbl">الفرع</td><td class="val"></td>
+            <td class="lbl">التاريخ</td><td class="val ltr" style="text-align:center;">___ / ___ / 202___</td>
+            <td class="lbl">دفتر الإيصالات رقم</td><td class="val"></td>
+          </tr>
+          <tr>
+            <td class="lbl">سبب التفعيل</td>
+            <td colspan="3" style="font-size:8.1px;">
+              <span class="chk">☐</span> انقطاع إنترنت &nbsp;&nbsp;
+              <span class="chk">☐</span> تعطل <span class="ltr">Paymob</span> &nbsp;&nbsp;
+              <span class="chk">☐</span> عطل سيرفر / <span class="ltr">DB</span> &nbsp;&nbsp;
+              <span class="chk">☐</span> انقطاع كهرباء &nbsp;&nbsp;
+              <span class="chk">☐</span> أخرى: <span class="inline-line" style="min-width:95px;"></span>
+            </td>
+            <td class="lbl">بداية / عودة</td><td class="val ltr" style="text-align:center;">___:___ &rarr; ___:___</td>
+          </tr>
+        </table>
+
+        <table class="offline-rows">
+          <thead>
+            <tr>
+              <th style="width:6%;">التذكرة</th><th style="width:7.5%;">وقت الوصول</th>
+              <th style="width:16%;">الاسم المختصر (أو كود للحالة <span class="ltr">V</span>)</th>
+              <th style="width:11%;">رقم الموبايل</th><th style="width:9.5%;">النوع (عادي / ليزر / <span class="ltr">V</span>)</th>
+              <th style="width:9%;">الغرفة / الجهاز</th><th style="width:9.5%;">موافقة ورقية؟</th>
+              <th style="width:8%;">المبلغ (<span class="ltr">EGP</span>)</th><th style="width:14%;">وسيلة الدفع + رقم الإيصال</th>
+              <th style="width:9.5%;">أُدخل بالنظام؟ (✓ / وقت)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="ltr" style="font-weight:700;">M-01</td><td></td><td></td><td></td><td></td><td></td><td class="chk-group"><span class="chk">☐</span> نعم <span class="chk">☐</span> لا</td><td></td><td></td><td></td></tr>
+            <tr><td class="ltr" style="font-weight:700;">M-02</td><td></td><td></td><td></td><td></td><td></td><td class="chk-group"><span class="chk">☐</span> نعم <span class="chk">☐</span> لا</td><td></td><td></td><td></td></tr>
+            <tr><td class="ltr" style="font-weight:700;">M-03</td><td></td><td></td><td></td><td></td><td></td><td class="chk-group"><span class="chk">☐</span> نعم <span class="chk">☐</span> لا</td><td></td><td></td><td></td></tr>
+            <tr><td class="ltr" style="font-weight:700;">M-04</td><td></td><td></td><td></td><td></td><td></td><td class="chk-group"><span class="chk">☐</span> نعم <span class="chk">☐</span> لا</td><td></td><td></td><td></td></tr>
+            <tr><td class="ltr" style="font-weight:700;">M-05</td><td></td><td></td><td></td><td></td><td></td><td class="chk-group"><span class="chk">☐</span> نعم <span class="chk">☐</span> لا</td><td></td><td></td><td></td></tr>
+            <tr><td class="ltr" style="font-weight:700;">M-06</td><td></td><td></td><td></td><td></td><td></td><td class="chk-group"><span class="chk">☐</span> نعم <span class="chk">☐</span> لا</td><td></td><td></td><td></td></tr>
+            <tr><td class="ltr" style="font-weight:700;">M-07</td><td></td><td></td><td></td><td></td><td></td><td class="chk-group"><span class="chk">☐</span> نعم <span class="chk">☐</span> لا</td><td></td><td></td><td></td></tr>
+            <tr><td class="ltr" style="font-weight:700;">M-08</td><td></td><td></td><td></td><td></td><td></td><td class="chk-group"><span class="chk">☐</span> نعم <span class="chk">☐</span> لا</td><td></td><td></td><td></td></tr>
+            <tr><td class="ltr" style="font-weight:700;">M-09</td><td></td><td></td><td></td><td></td><td></td><td class="chk-group"><span class="chk">☐</span> نعم <span class="chk">☐</span> لا</td><td></td><td></td><td></td></tr>
+            <tr><td class="ltr" style="font-weight:700;">M-10</td><td></td><td></td><td></td><td></td><td></td><td class="chk-group"><span class="chk">☐</span> نعم <span class="chk">☐</span> لا</td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+
+        <div class="section-title">
+          <span>قائمة المطابقة الإلزامية بعد عودة النظام (تُستكمل خلال ساعتين من الاستعادة)</span>
+          <span class="note">عند استمرار العطل تُطبع نسخة إضافية بأرقام M-11 إلى M-20</span>
+        </div>
+        <div class="checklist-grid">
+          <div><span class="chk">☐</span> إدخال جميع تذاكر <span class="ltr">M-xx</span> بالترتيب وحساب الفواتير</div>
+          <div><span class="chk">☐</span> مسح الموافقات الورقية ضوئيًا ورفعها إلى <span class="ltr">documents</span></div>
+          <div><span class="chk">☐</span> تسليم ملف حالات <span class="ltr">V</span> مغلقًا لد. كريم لإدخاله بالخزينة (<span class="ltr">Vault</span>)</div>
+          <div><span class="chk">☐</span> مطابقة إجمالي الإيصالات الورقية مع <span class="ltr">shift-close</span></div>
+          <div><span class="chk">☐</span> إتلاف المسودات الورقية المكررة آمنًا (<span class="ltr">Shredding</span>)</div>
+          <div><span class="chk">☐</span> مراجعة وإلغاء أي تذكيرات واتساب متأخرة فات موعدها</div>
+        </div>
+      </div>
+
+      <footer class="sheet-footer-wrap">
+        <div class="signatures">
+          <div class="sig-box"><div class="sig-role">مسؤول الريسبشن</div><div class="sig-line">الاسم / التوقيع</div></div>
+          <div class="sig-box"><div class="sig-role">المراجعة المالية / المحاسب</div><div class="sig-line">الاسم / التوقيع</div></div>
+          <div class="sig-box"><div class="sig-role">اعتماد د. كريم عماد الشوربجي</div><div class="sig-line">التوقيع / وقت الإقفال</div></div>
+        </div>
+        <div class="page-meta-footer">
+          <span>نموذج 3 من 3 — يُحفظ في أرشيف الطوارئ المقفل بعد الاستعادة الكاملة وإتلاف المسودات</span>
+          <span class="ltr">A4 Landscape | v1.0-2026 | Specialty Clinic OS</span>
+        </div>
+      </footer>
+    </section>
+
+  </div>
+</body>
+</html>

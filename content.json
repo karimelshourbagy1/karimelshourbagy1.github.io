@@ -6,7 +6,7 @@
   "tagline": "الجلدية والتجميل والليزر · صحة الرجل والذكورة",
   "spec": "DERMATOLOGY · AESTHETICS · ANDROLOGY",
   "title": "د. كريم الشوربجي — جلدية وتجميل وليزر وصحة الرجل | احجز أونلاين",
-  "desc": "د. كريم الشوربجي — جلدية وتجميل وليزر وصحة الرجل في القاهرة: السلام، جسر السويس، التجمع الخامس، والشيراتون. حب الشباب، ليزر إزالة الشعر، البوتوكس والفيلر، تساقط الشعر، الكلف. احجز على الواتساب.",
+  "desc": "د. كريم الشوربجي — جلدية وتجميل وليزر وصحة الرجل في القاهرة: السلام (دار الهلال)، التجمع الخامس، الشيراتون ومدينتي. حب الشباب، ليزر إزالة الشعر، البوتوكس والفيلر، تساقط الشعر، الكلف. احجز على الواتساب.",
   "heroTitle": "د. كريم الشوربجي",
   "heroText": "تشخيص دقيق، خطة علاج واضحة، ومتابعة لحد النتيجة — في أكتر من فرع قريب منك في القاهرة.",
   "trust": [
@@ -849,7 +849,7 @@
  "branches": [
   {
    "id": "hilal-salam",
-   "name": "الهلال — السلام (إسبيكو)",
+   "name": "دار الهلال — السلام (إسبيكو)",
    "area": "السلام",
    "addr": "",
    "map": "",
@@ -863,69 +863,8 @@
    ],
    "slot": 20,
    "on": true,
-   "name_en": "Al Helal — El Salam (Esbeco)",
+   "name_en": "Dar El Helal — El Salam (Esbeco)",
    "area_en": "El Salam"
-  },
-  {
-   "id": "hilal-gesr",
-   "name": "الهلال — جسر السويس (البوصيري سابقاً)",
-   "area": "جسر السويس",
-   "addr": "",
-   "map": "",
-   "price": "250",
-   "sch": [
-    {
-     "d": 2,
-     "from": "18:30",
-     "to": "19:00",
-     "od": 1
-    }
-   ],
-   "slot": 15,
-   "on": true,
-   "name_en": "Al Helal — Gesr El Suez (formerly El Bousiry)",
-   "area_en": "Gesr El Suez"
-  },
-  {
-   "id": "asma",
-   "name": "مركز أسما التخصصي — جسر السويس",
-   "area": "جسر السويس",
-   "addr": "ش. جمال عبد الناصر",
-   "map": "",
-   "price": "200",
-   "sch": [
-    {
-     "d": 2,
-     "from": "21:00",
-     "to": "22:00"
-    }
-   ],
-   "slot": 20,
-   "on": true,
-   "name_en": "Asma Specialized Center — Gesr El Suez",
-   "area_en": "Gesr El Suez",
-   "addr_en": "Gamal Abdel Nasser St."
-  },
-  {
-   "id": "shams-tabba",
-   "name": "عيادات معامل الشمس — مدينة نصر (التبة)",
-   "area": "مدينة نصر",
-   "addr": "التبة",
-   "map": "",
-   "price": "200",
-   "sch": [
-    {
-     "d": 2,
-     "from": "",
-     "to": "",
-     "od": 1
-    }
-   ],
-   "slot": 20,
-   "on": false,
-   "name_en": "El Shams Labs Clinics — Nasr City (El Tabba)",
-   "area_en": "Nasr City",
-   "addr_en": "El Tabba"
   },
   {
    "id": "dao-arabella",
@@ -982,22 +921,22 @@
    "on": true,
    "name_en": "Renyou — Sheraton",
    "area_en": "Heliopolis (Sheraton)"
+  },
+  {
+   "id": "renyou-madinaty",
+   "name": "Renyou — مدينتي",
+   "area": "مدينتي",
+   "addr": "",
+   "map": "",
+   "price": "",
+   "sch": [],
+   "slot": 20,
+   "on": true,
+   "name_en": "Renyou — Madinaty",
+   "area_en": "Madinaty"
   }
  ],
  "areas": [
-  {
-   "file": "derma-gesr-elsuez",
-   "area": "جسر السويس",
-   "title": "دكتور جلدية وتجميل في جسر السويس",
-   "branches": [
-    "hilal-gesr",
-    "asma"
-   ],
-   "intro": "لو ساكن في جسر السويس أو قريب منها، تقدر تكشف مع د. كريم الشوربجي في فرعين: الهلال جسر السويس ومركز أسما التخصصي في شارع جمال عبد الناصر — جلدية وتجميل وليزر وصحة الرجل.",
-   "area_en": "Gesr El Suez",
-   "title_en": "Dermatologist & Aesthetic Doctor in Gesr El Suez",
-   "intro_en": "If you live in or near Gesr El Suez, you can see Dr. Karim Elshourbagy at two branches: Al Helal Gesr El Suez and Asma Specialized Center on Gamal Abdel Nasser St. — dermatology, aesthetics, laser and men's health."
-  },
   {
    "file": "derma-elsalam",
    "area": "السلام",
@@ -1005,10 +944,10 @@
    "branches": [
     "hilal-salam"
    ],
-   "intro": "عيادة د. كريم الشوربجي في الهلال — السلام (إسبيكو) كل تلات بالليل: حب الشباب، تساقط الشعر، الكلف، البوتوكس والفيلر، والزوائد الجلدية، وكشف صحة الرجل.",
+   "intro": "عيادة د. كريم الشوربجي في دار الهلال — السلام (إسبيكو) كل تلات بالليل: حب الشباب، تساقط الشعر، الكلف، البوتوكس والفيلر، والزوائد الجلدية، وكشف صحة الرجل.",
    "area_en": "El Salam",
    "title_en": "Dermatologist & Aesthetic Doctor in El Salam",
-   "intro_en": "Dr. Karim Elshourbagy's clinic at Al Helal — El Salam (Esbeco), every Tuesday evening: acne, hair loss, melasma, Botox and fillers, skin tag removal, and men's health consultations."
+   "intro_en": "Dr. Karim Elshourbagy's clinic at Dar El Helal — El Salam (Esbeco), every Tuesday evening: acne, hair loss, melasma, Botox and fillers, skin tag removal, and men's health consultations."
   },
   {
    "file": "laser-new-cairo",
@@ -1028,12 +967,13 @@
    "area": "مصر الجديدة",
    "title": "دكتور جلدية وتجميل في مصر الجديدة والشيراتون",
    "branches": [
-    "renyou"
+    "renyou",
+    "renyou-madinaty"
    ],
-   "intro": "لسكان مصر الجديدة والشيراتون: تقدر تحجز مع د. كريم الشوربجي في Renyou الشيراتون بالحجز المسبق.",
+   "intro": "لسكان مصر الجديدة والشيراتون ومدينتي: تقدر تحجز مع د. كريم الشوربجي في Renyou الشيراتون وRenyou مدينتي بالحجز المسبق.",
    "area_en": "Heliopolis",
    "title_en": "Dermatologist & Aesthetic Doctor in Heliopolis and Sheraton",
-   "intro_en": "For residents of Heliopolis and Sheraton: you can book with Dr. Karim Elshourbagy at Renyou Sheraton by prior appointment."
+   "intro_en": "For residents of Heliopolis, Sheraton and Madinaty: you can book with Dr. Karim Elshourbagy at Renyou Sheraton and Renyou Madinaty by prior appointment."
   }
  ],
  "faq": [

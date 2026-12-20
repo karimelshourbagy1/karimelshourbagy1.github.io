@@ -143,6 +143,22 @@ a{color:var(--gold)}
 .bk-actions .btn{padding:7px 11px;font-size:.78rem;border-radius:10px}
 .bk-when{font-size:.72rem;color:var(--muted)}
 .sync-tag{font-size:.68rem;color:var(--amber)}
+.path-chip{font-size:.66rem;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted);background:var(--paper);white-space:nowrap}
+.path-chip.p-laser{background:var(--blue-soft);color:var(--blue);border-color:#CBD8EF}
+.path-chip.p-aesthetic{background:var(--gold-soft);color:var(--gold);border-color:#E4D6BC}
+.path-chip.p-andro,.path-chip.p-std{background:#F3E9F4;color:#7A4A82;border-color:#E2CFE6}
+.pkg-badge{font-size:.68rem;color:var(--ok);background:var(--ok-soft);border:1px solid #C9E2D3;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pkg-bar{height:8px;border-radius:99px;background:var(--line2);overflow:hidden;margin:8px 0}
+.pkg-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#C9AE79)}
+.icon-btn.on{background:var(--gold);border-color:var(--gold);color:#1A1408}
+#print-area{display:none}
+@media print{
+  #print-area{display:block}
+  #print-area .tickets-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #print-area .ticket{border:1.5px dashed #777;border-radius:12px;padding:12px 8px;text-align:center;break-inside:avoid}
+  #print-area .ticket b{display:block;font-size:1.9rem;line-height:1.3}
+  #print-area .ticket small{color:#555;font-size:.68rem}
+}
 
 /* ---------- calendar ---------- */
 .cal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -236,6 +252,7 @@ html[dir="rtl"] .switch.on::after{transform:translateX(-20px)}
     <div class="brand"><span class="k">K</span> KARIM OS <small>العيادة</small></div>
     <div class="top-actions">
       <span class="conn" id="conn"><span class="dot"></span><span id="conn-txt">أوفلاين</span></span>
+      <button class="icon-btn" id="btn-discreet" title="وضع السرية" aria-label="وضع السرية">👁</button>
       <button class="icon-btn" id="btn-theme" title="الوضع الليلي" aria-label="الوضع الليلي">◐</button>
       <button class="icon-btn" id="btn-refresh" title="تحديث">↻ تحديث</button>
     </div>
@@ -277,6 +294,7 @@ html[dir="rtl"] .switch.on::after{transform:translateX(-20px)}
       </div>
       <div class="spacer"></div>
       <button class="btn" id="btn-print">طباعة أجندة اليوم</button>
+      <button class="btn" id="btn-print-tickets">تذاكر الانتظار</button>
     </div>
     <div id="dash-banner"></div>
 
@@ -311,6 +329,9 @@ html[dir="rtl"] .switch.on::after{transform:translateX(-20px)}
     </div>
     <div class="toolbar">
       <div class="chips" id="chips-branch"></div>
+    </div>
+    <div class="toolbar">
+      <div class="chips" id="chips-path"></div>
     </div>
     <div class="toolbar">
       <input class="inp search" id="bk-search" placeholder="بحث بالاسم أو التليفون…">
@@ -423,6 +444,7 @@ html[dir="rtl"] .switch.on::after{transform:translateX(-20px)}
   </section>
 
 </main>
+<div id="print-area"></div>
 
 <nav class="tabs" id="tabs" hidden>
   <button data-tab="dash" class="on">
@@ -468,6 +490,14 @@ var ST = {
 };
 var WD = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
 var MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+var PATH = {
+  derm:      { label: "جلدية" },
+  laser:     { label: "ليزر" },
+  aesthetic: { label: "تجميل" },
+  andro:     { label: "ذكورة" },
+  std:       { label: "تناسلية" }
+};
+var SENSITIVE = { andro: 1, std: 1 };
 var FS_BASE = "https://firestore.googleapis.com/v1/projects/" + CFG.project + "/databases/(default)/documents";
 var ID_BASE = "https://identitytoolkit.googleapis.com/v1/accounts:";
 var TOKEN_URL = "https://securetoken.googleapis.com/v1/token?key=" + CFG.key;
@@ -476,6 +506,7 @@ var AUTH_KEY = "kos.auth.v1", CACHE_KEY = "kos.bookings.v1", CACHE_AT = "kos.boo
 var S = {
   auth: null, bookings: [], view: "dash",
   st: "all", branch: "all", when: "all", q: "",
+  path: "all", discreet: false,
   ptq: "", cal: null, moneyMonth: "",
   lastSync: 0, netErr: null
 };
@@ -514,6 +545,29 @@ function branchName(id, fallback){
 }
 function statusOf(b){ return b.status && ST[b.status] ? b.status : "pending"; }
 function money(n){ n = Number(n || 0); return n.toLocaleString("en-EG", { maximumFractionDigits: 0 }) + " ج"; }
+
+/* ---------------- specialty pathways + discretion ---------------- */
+function autoPathway(b){
+  var s = String(b.service || "").toLowerCase();
+  if (/ليزر|laser/.test(s)) return "laser";
+  if (/بوتوكس|فيلر|بوستر|تجميل|تقشير|ميكرونيدل|botox|filler|booster|peel/.test(s)) return "aesthetic";
+  if (/ذكورة|صحة الرجل|انتصاب|قذف|خصوبة|عقم|سائل منوي|androlog|men.?s health|semen|erect/.test(s)) return "andro";
+  if (/تناسلي|جنسي|sti|venere|herpes|syphilis/.test(s)) return "std";
+  return "derm";
+}
+function pathwayOf(b){ return b.pathway && PATH[b.pathway] ? b.pathway : autoPathway(b); }
+function isSensitive(b){ return !!SENSITIVE[pathwayOf(b)]; }
+function canSeeDetails(b){ return !(S.discreet && isSensitive(b)); }
+function dispName(b){ return canSeeDetails(b) ? (b.name || "بدون اسم") : "مريض سري"; }
+function dispPhone(b){
+  var p = String(b.phone || "");
+  if (canSeeDetails(b)) return p;
+  return p.length > 5 ? p.slice(0, 3) + "****" + p.slice(-2) : "****";
+}
+function dispMsg(b){ return canSeeDetails(b) ? (b.msg || "") : ""; }
+function pkgTotal(b){ return Math.max(0, parseInt(b.packageTotal, 10) || 0); }
+function pkgUsed(b){ return Math.max(0, parseInt(b.packageUsed, 10) || 0); }
+function pkgLeft(b){ return Math.max(0, pkgTotal(b) - pkgUsed(b)); }
 
 /* day text like "التلات 23/12" or "Tuesday 23/12" -> {d,m,y} */
 function parseDay(b){
@@ -744,6 +798,21 @@ function applyTheme(t){
 }
 function currentTheme(){ try { return localStorage.getItem(THEME_KEY) || "light"; } catch(e){ return "light"; } }
 
+/* ---------------- discretion mode ---------------- */
+function setDiscreet(v){
+  S.discreet = !!v;
+  try { localStorage.setItem("kos.discreet.v1", S.discreet ? "1" : "0"); } catch(e){}
+  updateDiscreetBtn();
+  renderAll();
+}
+function updateDiscreetBtn(){
+  var btn = $("btn-discreet");
+  if (!btn) return;
+  btn.classList.toggle("on", S.discreet);
+  btn.textContent = S.discreet ? "🙈" : "👁";
+  btn.title = S.discreet ? "وضع السرية مفعّل" : "وضع السرية";
+}
+
 /* ---------------- views ---------------- */
 function showAuth(){
   $("tabs").hidden = true;
@@ -801,7 +870,7 @@ function agItem(b){
       (hasSuffix ? '<small>' + (/م|PM/i.test(t) ? "مساءً" : "صباحًا") + "</small>" : "") + "</div>"
     : '<div class="ag-time">—<small>بدون وقت</small></div>';
   return '<div class="ag-item" data-open="' + esc(b.id) + '">' + timeHtml +
-    '<div class="ag-body"><b>' + esc(b.name || "بدون اسم") + '</b><small>' + esc(b.branch || branchName(b.branchId)) +
+    '<div class="ag-body"><b>' + esc(dispName(b)) + '</b><small>' + esc(b.branch || branchName(b.branchId)) +
     (b.service ? " · " + esc(b.service) : "") + "</small></div>" +
     '<span class="badge ' + s.cls + '">' + s.label + "</span>" +
     (b.phone ? '<a class="ag-wa" href="' + esc(waLink(b)) + '" target="_blank" rel="noopener" data-stop="1">واتساب</a>' : "") +
@@ -853,6 +922,7 @@ function filtered(){
   var today = dayKey();
   return S.bookings.filter(function(b){
     if (S.st !== "all" && statusOf(b) !== S.st) return false;
+    if (S.path !== "all" && pathwayOf(b) !== S.path) return false;
     if (S.branch !== "all") {
       var bid = b.branchId || "";
       if (bid ? bid !== S.branch : (b.branch || "") !== branchName(S.branch)) return false;
@@ -886,18 +956,22 @@ function renderChips(){
   $("chips-when").innerHTML = chipsHTML([["all","كل التواريخ"],["today","النهاردة"],["upcoming","الجاي"]], S.when, "when");
   var bl = [["all", "كل الفروع"]].concat(BRANCHES.map(function(b){ return [b.id, b.name]; }));
   $("chips-branch").innerHTML = chipsHTML(bl, S.branch, "branch");
+  var pl = [["all", "كل المسارات"]].concat(Object.keys(PATH).map(function(k){ return [k, PATH[k].label]; }));
+  $("chips-path").innerHTML = chipsHTML(pl, S.path, "path");
 }
 function bkCard(b){
-  var st = statusOf(b), s = ST[st];
+  var st = statusOf(b), s = ST[st], pw = pathwayOf(b);
   return '<article class="card bk" data-open="' + esc(b.id) + '">' +
-    '<div class="bk-top"><div><div class="bk-name">' + esc(b.name || "بدون اسم") + '</div>' +
-    '<div class="bk-phone">' + esc(b.phone || "") + '</div></div>' +
-    '<span class="spacer"></span><span class="badge ' + s.cls + '">' + s.label + '</span></div>' +
+    '<div class="bk-top"><div><div class="bk-name">' + esc(dispName(b)) + '</div>' +
+    '<div class="bk-phone">' + esc(dispPhone(b)) + '</div></div>' +
+    '<span class="spacer"></span><span class="path-chip p-' + pw + '">' + esc(PATH[pw].label) + '</span>' +
+    '<span class="badge ' + s.cls + '">' + s.label + '</span></div>' +
     '<div class="bk-meta">' +
       "<div><b>" + esc(b.branch || branchName(b.branchId) || "بدون فرع") + "</b>" + (b.day ? " · " + esc(b.day) : "") + (b.time ? " · " + esc(b.time) : "") + "</div>" +
       (b.service ? "<div>" + esc(b.service) + "</div>" : "") +
+      (pkgTotal(b) ? '<div><span class="pkg-badge">باقة: متبقي ' + pkgLeft(b) + " من " + pkgTotal(b) + "</span></div>" : "") +
     "</div>" +
-    (b.msg ? '<div class="bk-msg">' + esc(b.msg) + "</div>" : "") +
+    (dispMsg(b) ? '<div class="bk-msg">' + esc(dispMsg(b)) + "</div>" : "") +
     '<div class="bk-when">' + esc(b.at ? rel(b.at) : "") + (getQueue().some(function(x){ return x.id === b.id; }) ? ' · <span class="sync-tag">هيتزامن لاحقًا</span>' : "") + "</div>" +
     '<div class="bk-actions">' +
       '<button class="btn ok" data-act="confirm" data-id="' + esc(b.id) + '">تأكيد</button>' +
@@ -982,6 +1056,7 @@ function patients(){
   });
   Object.keys(map).forEach(function(k){
     map[k].items.sort(function(a, b){ return String(b.at || "").localeCompare(String(a.at || "")); });
+    map[k].sensitive = map[k].items.some(isSensitive);
   });
   return Object.keys(map).map(function(k){ return map[k]; })
     .sort(function(a, b){ return String(b.items[0].at || "").localeCompare(String(a.items[0].at || "")); });
@@ -991,9 +1066,12 @@ function renderPatients(){
   var list = patients().filter(function(p){ return !q || (p.name + " " + p.phone).toLowerCase().indexOf(q) >= 0; });
   $("pt-list").innerHTML = list.map(function(p){
     var last = p.items[0];
+    var masked = S.discreet && p.sensitive;
+    var nm = masked ? "مريض سري" : p.name;
+    var ph = masked ? dispPhone(last) : p.phone;
     return '<div class="card pt" data-patient="' + esc(p.key) + '">' +
-      '<div class="pt-av">' + esc((p.name || "?").trim().charAt(0)) + "</div>" +
-      "<div><b>" + esc(p.name) + "</b><small>" + esc(p.phone) + " · " + p.items.length + " حجز · آخر زيارة: " +
+      '<div class="pt-av">' + esc((nm || "?").trim().charAt(0)) + "</div>" +
+      "<div><b>" + esc(nm) + "</b><small>" + esc(ph) + " · " + p.items.length + " حجز · آخر زيارة: " +
       esc(fmtDate(last.at)) + " — " + esc(last.branch || branchName(last.branchId)) + "</small></div></div>";
   }).join("");
   $("pt-empty").hidden = list.length > 0;
@@ -1020,7 +1098,7 @@ function renderMoney(){
     .sort(function(a, b){ return String(b.at || "").localeCompare(String(a.at || "")); });
   $("money-unpaid").innerHTML = unpaid.map(function(b){
     return '<div class="money-row" data-open="' + esc(b.id) + '">' +
-      '<div class="who"><b>' + esc(b.name || "بدون اسم") + "</b><small>" + esc(b.branch || branchName(b.branchId)) + " · " + esc(fmtDate(b.at)) + "</small></div>" +
+      '<div class="who"><b>' + esc(dispName(b)) + "</b><small>" + esc(b.branch || branchName(b.branchId)) + " · " + esc(fmtDate(b.at)) + "</small></div>" +
       '<span class="amt unpaid">' + (priceOf(b) ? money(priceOf(b)) : "بدون سعر") + "</span>" +
       '<span class="paid-pill">لسه</span></div>';
   }).join("");
@@ -1073,27 +1151,43 @@ function closeSheet(){
 function openBookingSheet(id){
   var b = S.bookings.filter(function(x){ return x.id === id; })[0];
   if (!b) return;
-  var st = statusOf(b), s = ST[st];
+  var st = statusOf(b), s = ST[st], pw = pathwayOf(b), total = pkgTotal(b), used = pkgUsed(b);
+  var show = canSeeDetails(b);
   openSheet(
-    '<div class="row"><h2>' + esc(b.name || "بدون اسم") + '</h2><span class="spacer"></span><span class="badge ' + s.cls + '">' + s.label + "</span></div>" +
-    '<div class="bk-phone" style="margin:2px 0 10px">' + esc(b.phone || "") + "</div>" +
+    '<div class="row"><h2>' + esc(dispName(b)) + '</h2><span class="spacer"></span><span class="path-chip p-' + pw + '">' + esc(PATH[pw].label) + '</span><span class="badge ' + s.cls + '">' + s.label + "</span></div>" +
+    '<div class="bk-phone" style="margin:2px 0 10px">' + esc(dispPhone(b)) + "</div>" +
     '<dl class="kv">' +
       "<dt>الفرع</dt><dd>" + esc(b.branch || branchName(b.branchId) || "—") + "</dd>" +
       "<dt>اليوم</dt><dd>" + esc(b.day || "—") + "</dd>" +
       "<dt>الساعة</dt><dd>" + esc(b.time || "—") + "</dd>" +
-      "<dt>الخدمة</dt><dd>" + esc(b.service || "—") + "</dd>" +
+      "<dt>الخدمة</dt><dd>" + esc(show ? (b.service || "—") : "مخفية في وضع السرية") + "</dd>" +
       "<dt>وصل من</dt><dd>" + esc(b.page || "—") + "</dd>" +
       "<dt>وقت الحجز</dt><dd>" + esc(fmtDate(b.at)) + "</dd>" +
     "</dl>" +
-    (b.msg ? '<div class="sheet-msg">' + esc(b.msg) + "</div>" : "") +
+    (dispMsg(b) ? '<div class="sheet-msg">' + esc(dispMsg(b)) + "</div>" : "") +
+    '<div class="field" style="margin-top:12px"><label for="sh-pathway">مسار التخصص</label>' +
+      '<select class="inp" id="sh-pathway">' + Object.keys(PATH).map(function(k){
+        return '<option value="' + k + '"' + (k === pw ? " selected" : "") + ">" + esc(PATH[k].label) + "</option>";
+      }).join("") + "</select></div>" +
+    '<div class="field" style="margin-top:4px"><label>محفظة جلسات الباقة</label>' +
+      '<div class="row">' +
+        '<input class="inp" id="sh-pkg-total" inputmode="numeric" placeholder="إجمالي الجلسات" value="' + (total || "") + '" style="width:120px">' +
+        '<input class="inp" id="sh-pkg-used" inputmode="numeric" placeholder="المستخدم" value="' + (used || "") + '" style="width:120px">' +
+        '<button class="btn" data-pkg="' + esc(b.id) + '">+ جلسة استُخدمت</button>' +
+      "</div>" +
+      (total ? '<div class="pkg-bar"><i style="width:' + Math.round(Math.min(1, used / total) * 100) + '%"></i></div>' +
+        '<div class="sub" style="margin:0">متبقي ' + pkgLeft(b) + " من " + total + " جلسة</div>" : "") +
+    "</div>" +
     '<div class="row" style="margin-top:12px;gap:10px">' +
       '<div class="field" style="flex:1;margin:0"><label for="sh-price">سعر الزيارة (جنيه)</label>' +
         '<input class="inp" id="sh-price" inputmode="decimal" value="' + esc(b.price || "") + '"></div>' +
       '<button class="btn" data-paid="' + esc(b.id) + '" style="margin-top:18px">' + (isPaid(b) ? "✓ اتحصل" : "علّم اتحصل") + "</button>" +
     "</div>" +
     '<div class="field" style="margin-top:12px"><label for="sh-note">ملاحظة العيادة (تتحفظ على Firebase)</label>' +
-      '<textarea class="inp note-area" id="sh-note">' + esc(b.clinicNote || "") + "</textarea>" +
-      '<div class="row" style="margin-top:6px"><button class="btn" data-note-save="' + esc(b.id) + '">حفظ الملاحظة والسعر</button></div></div>' +
+      (show
+        ? '<textarea class="inp note-area" id="sh-note">' + esc(b.clinicNote || "") + "</textarea>"
+        : '<textarea class="inp note-area" id="sh-note" disabled placeholder="مخفية في وضع السرية"></textarea>') +
+      '<div class="row" style="margin-top:6px"><button class="btn" data-note-save="' + esc(b.id) + '">حفظ البيانات</button></div></div>' +
     '<div class="sheet-actions">' +
       '<a class="btn wa" href="' + esc(waLink(b)) + '" target="_blank" rel="noopener">واتساب</a>' +
       '<button class="btn ok" data-sheet-act="confirmed" data-id="' + esc(b.id) + '">تأكيد</button>' +
@@ -1106,19 +1200,20 @@ function openBookingSheet(id){
 function openPatientSheet(key){
   var p = patients().filter(function(x){ return x.key === key; })[0];
   if (!p) return;
+  var masked = S.discreet && p.sensitive;
   openSheet(
-    '<div class="row"><h2>' + esc(p.name) + "</h2><span class=\"spacer\"></span>" +
+    '<div class="row"><h2>' + esc(masked ? "مريض سري" : p.name) + "</h2><span class=\"spacer\"></span>" +
       '<span class="badge st-confirmed">' + p.items.length + " زيارة</span></div>" +
-    '<div class="bk-phone" style="margin:2px 0 6px">' + esc(p.phone) + "</div>" +
+    '<div class="bk-phone" style="margin:2px 0 6px">' + esc(masked ? dispPhone(p.items[0]) : p.phone) + "</div>" +
     '<div class="row" style="margin-bottom:10px">' +
-      (p.phone ? '<a class="btn wa" href="https://wa.me/' + intlPhone(p.phone) + '" target="_blank" rel="noopener">واتساب</a>' : "") +
+      (p.phone && !masked ? '<a class="btn wa" href="https://wa.me/' + intlPhone(p.phone) + '" target="_blank" rel="noopener">واتساب</a>' : "") +
     "</div>" +
     '<div style="font-size:.8rem;color:var(--muted);margin:6px 0">كل الزيارات</div>' +
     p.items.map(function(b){
       var s = ST[statusOf(b)];
       return '<div class="visit" data-open="' + esc(b.id) + '">' +
         '<span class="vd">' + esc(b.day || fmtDate(b.at)) + "</span>" +
-        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(b.branch || branchName(b.branchId)) + (b.service ? " · " + esc(b.service) : "") + "</span>" +
+        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(masked ? "زيارة" : (b.branch || branchName(b.branchId)) + (b.service ? " · " + b.service : "")) + "</span>" +
         '<span class="badge ' + s.cls + '">' + s.label + "</span></div>";
     }).join(""));
 }
@@ -1131,7 +1226,7 @@ function openDaySheet(key) {
     (list.length ? list.map(function(b){
       var s = ST[statusOf(b)];
       return '<div class="visit" data-open="' + esc(b.id) + '"><span class="vd">' + esc(b.time || "—") + "</span>" +
-        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(b.name || "") + " · " + esc(b.branch || "") + "</span>" +
+        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(dispName(b)) + " · " + esc(b.branch || "") + "</span>" +
         '<span class="badge ' + s.cls + '">' + s.label + "</span></div>";
     }).join("") : '<div class="empty">مفيش حجوزات اليوم ده.</div>'));
 }
@@ -1163,6 +1258,31 @@ function setStatus(id, status){
 }
 
 /* ---------------- exports ---------------- */
+function todayTickets(){
+  var list = todayBookings().filter(function(b){ return ["confirmed", "attended", "pending"].indexOf(statusOf(b)) >= 0; });
+  var counters = {};
+  return list.map(function(b){
+    var bi = 0;
+    for (var i = 0; i < BRANCHES.length; i++) { if (BRANCHES[i].id === b.branchId) { bi = i; break; } }
+    var letter = String.fromCharCode(65 + bi);
+    counters[letter] = (counters[letter] || 0) + 1;
+    return { b: b, code: letter + "-" + counters[letter] };
+  });
+}
+function printTickets(){
+  var list = todayTickets();
+  if (!list.length) { toast("مفيش حجوزات النهاردة"); return; }
+  var area = $("print-area");
+  area.innerHTML = '<h3 style="margin:0 0 10px;font-family:Tahoma">تذاكر الانتظار — ' + esc(dayKey()) + ' (أرقام فقط)</h3>' +
+    '<div class="tickets-grid">' + list.map(function(t){
+      return '<div class="ticket"><small>د. كريم الشوربجي</small><b>' + esc(t.code) + "</b>" +
+        '<small>' + esc(t.b.time || "") + " · " + esc(branchName(t.b.branchId, t.b.branch)) + "</small></div>";
+    }).join("") + "</div>";
+  var dash = $("page-dash");
+  dash.classList.remove("print-me");
+  window.print();
+  setTimeout(function(){ dash.classList.add("print-me"); area.innerHTML = ""; }, 800);
+}
 function download(name, text, mime){
   var blob = new Blob([text], { type: mime || "text/plain" });
   var a = document.createElement("a");
@@ -1179,6 +1299,9 @@ function bind(){
   $("a-pass").addEventListener("keydown", function(e){ if (e.key === "Enter") doAuth(false); });
   $("btn-logout").addEventListener("click", signOutLocal);
   $("btn-refresh").addEventListener("click", function(){ sync({ toast: true }); });
+  $("btn-discreet").addEventListener("click", function(){ setDiscreet(!S.discreet); });
+  $("chips-path").addEventListener("click", function(e){ var b = e.target.closest("[data-path]"); if (b){ S.path = b.getAttribute("data-path"); renderBookings(); } });
+  $("btn-print-tickets").addEventListener("click", printTickets);
   $("btn-theme").addEventListener("click", function(){ applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); });
   $("btn-print").addEventListener("click", function(){ window.print(); });
 
@@ -1238,11 +1361,25 @@ function bind(){
     var ns = e.target.closest("[data-note-save]");
     if (ns) {
       var nid = ns.getAttribute("data-note-save");
+      var nb = S.bookings.filter(function(x){ return x.id === nid; })[0];
       var note = $("sh-note").value.trim();
       var price = $("sh-price") ? $("sh-price").value.trim() : undefined;
-      var patch = { clinicNote: note };
+      var patch = {};
+      if (nb && canSeeDetails(nb)) patch.clinicNote = note;
+      var sel = $("sh-pathway"); if (sel) patch.pathway = sel.value;
+      var pt = $("sh-pkg-total"); if (pt) patch.packageTotal = pt.value.trim();
+      var pu = $("sh-pkg-used"); if (pu) patch.packageUsed = pu.value.trim();
       if (price !== undefined) patch.price = price;
-      patchBooking(nid, patch);
+      if (Object.keys(patch).length) patchBooking(nid, patch);
+      return;
+    }
+    var pk = e.target.closest("[data-pkg]");
+    if (pk) {
+      var pkgId = pk.getAttribute("data-pkg");
+      var pb = S.bookings.filter(function(x){ return x.id === pkgId; })[0];
+      var tot = pkgTotal(pb), usd = pkgUsed(pb) + 1;
+      if (tot && usd > tot) usd = tot;
+      patchBooking(pkgId, { packageUsed: String(usd) }).then(function(){ openBookingSheet(pkgId); });
       return;
     }
     var pd = e.target.closest("[data-paid]");
@@ -1311,7 +1448,9 @@ async function doAuth(isSignup){
 /* ---------------- boot ---------------- */
 function boot(){
   applyTheme(currentTheme());
+  try { S.discreet = localStorage.getItem("kos.discreet.v1") === "1"; } catch(e){}
   bind();
+  updateDiscreetBtn();
   if (loadAuth()) showApp(); else showAuth();
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
     navigator.serviceWorker.register("sw.js").catch(function(){});

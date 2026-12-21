@@ -360,7 +360,7 @@ html[dir="rtl"] .switch.on::after{transform:translateX(-20px)}
       <div class="chips" id="chips-path"></div>
     </div>
     <div class="toolbar">
-      <input class="inp search" id="bk-search" placeholder="بحث بالاسم أو التليفون…">
+      <input class="inp search" id="bk-search" aria-label="بحث في الحجوزات بالاسم أو التليفون" placeholder="بحث بالاسم أو التليفون…">
       <button class="btn gold" id="btn-new-booking" style="white-space:nowrap">+ حجز جديد</button>
     </div>
 
@@ -394,7 +394,7 @@ html[dir="rtl"] .switch.on::after{transform:translateX(-20px)}
   <section class="page" id="page-patients">
     <h1 class="h1">المرضى</h1>
     <p class="sub">كل مريض اتجمع من حجوزاته — اضغط على أي حد تشوف ملفه.</p>
-    <input class="inp" id="pt-search" placeholder="بحث بالاسم أو التليفون…" style="margin-bottom:12px">
+    <input class="inp" id="pt-search" aria-label="بحث في المرضى بالاسم أو التليفون" placeholder="بحث بالاسم أو التليفون…" style="margin-bottom:12px">
     <div class="pt-grid" id="pt-list"></div>
     <div class="empty" id="pt-empty" hidden>لسه مفيش مرضى مسجلين.</div>
   </section>
@@ -404,7 +404,7 @@ html[dir="rtl"] .switch.on::after{transform:translateX(-20px)}
     <h1 class="h1">الفلوس</h1>
     <p class="sub">سجّل سعر كل زيارة وحدد اتحصّل ولا لسه.</p>
     <div class="row" style="margin-bottom:12px">
-      <input class="inp" id="money-month" type="month" style="max-width:190px">
+      <input class="inp" id="money-month" type="month" aria-label="شهر الحسابات" style="max-width:190px">
       <div class="spacer"></div>
       <span class="sub" style="margin:0" id="money-hint"></span>
     </div>
@@ -637,7 +637,22 @@ function t12(v){
   return hh + ":" + mi + suf;
 }
 function normDigits(s){ return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function(d){ return "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d); }).replace(/[\u06F0-\u06F9]/g, function(d){ return "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d); }); }
-function priceOf(b){ var n = parseFloat(normDigits(b.price).replace(/[^\d.]/g, "")); return isNaN(n) ? 0 : n; }
+function moneyNum(s){
+  s = normDigits(s).replace(/[\u066B]/g, ".").replace(/[^\d.,-]/g, "");
+  var neg = s.indexOf("-") >= 0;
+  s = s.replace(/-/g, "");
+  if (s.indexOf(",") >= 0) {
+    if (s.indexOf(".") >= 0) s = s.replace(/,/g, "");
+    else {
+      var parts = s.split(",");
+      s = (parts.length === 2 && parts[1].length > 0 && parts[1].length <= 2) ? parts[0] + "." + parts[1] : s.replace(/,/g, "");
+    }
+  }
+  var n = parseFloat(s);
+  if (isNaN(n) || neg) return 0;
+  return n;
+}
+function priceOf(b){ return moneyNum(b.price); }
 function isPaid(b){ return String(b.paid || "") === "1"; }
 function isCountable(b){ var s = statusOf(b); return s === "confirmed" || s === "attended"; }
 
@@ -789,7 +804,7 @@ function migrateLegacyKeys(){
   });
 }
 function loadCache(){
-  migrateLegacyKeys();
+  // legacy (pre-account-isolation) keys are left untouched: we cannot prove which account they belong to.
   try {
     S.bookings = JSON.parse(localStorage.getItem(akey(CACHE_KEY)) || "[]");
     S.lastSync = Number(localStorage.getItem(akey(CACHE_AT)) || 0);
@@ -814,24 +829,23 @@ function setQueue(q){ try { localStorage.setItem(akey(QUEUE_KEY), JSON.stringify
 function queuePatch(id, patch){
   var q = getQueue();
   var ex = q.filter(function(x){ return x.id === id; })[0];
-  if (ex) { ex.patch = Object.assign(ex.patch || {}, patch); ex.at = Date.now(); }
+  if (ex) { ex.patch = Object.assign(ex.patch || {}, patch); ex.at = Math.max(Date.now(), (ex.at || 0) + 1); }
   else q.push({ id: id, patch: patch, at: Date.now() });
   setQueue(q);
 }
 async function flushQueue(){
   var q = getQueue();
   if (!q.length) return;
-  var rest = [], hardStop = false;
+  var sent = {}, hardStop = false;
   for (var i = 0; i < q.length; i++) {
     var item = q[i];
-    if (hardStop) { rest.push(item); continue; }
-    try { await fsPatch(item.id, item.patch); }
-    catch(e){
-      rest.push(item);
-      if (!(e instanceof FsErr) || e.status >= 500) hardStop = true;
-    }
+    if (hardStop) break;
+    try { await fsPatch(item.id, item.patch); sent[item.id] = item.at; }
+    catch(e){ if (!(e instanceof FsErr) || e.status >= 500) hardStop = true; }
   }
-  setQueue(rest);
+  // remove only the exact versions we sent; anything merged meanwhile stays queued
+  var cur = getQueue();
+  setQueue(cur.filter(function(x){ return sent[x.id] !== x.at; }));
 }
 
 /* ---------------- sync ---------------- */
@@ -929,10 +943,9 @@ function renderAll(){
 function todayBookings(){
   var tk = dayKey();
   return S.bookings.filter(function(b){
+    if (statusOf(b) === "cancelled") return false;
     var p = parseDay(b);
-    if (p) return keyOf(p) === tk;
-    if (!b.day && b.at) return dayKey(b.at) === tk;
-    return false;
+    return p ? keyOf(p) === tk : false;
   }).sort(function(a, b){ return (parseTime(a) == null ? 9999 : parseTime(a)) - (parseTime(b) == null ? 9999 : parseTime(b)); });
 }
 function pendingBookings(){
@@ -1339,12 +1352,13 @@ function printLaserSheet(){
   var g = laserGuideFor(type);
   var ft = ["I","II","III","IV","V","VI"][type - 1];
   var area = $("print-area");
+  var chk = Array.prototype.map.call(document.querySelectorAll(".lt-chk"), function(c){ return c.checked ? "☑" : "☐"; });
   area.innerHTML = '<h3 style="margin:0 0 8px;font-family:Tahoma">ورقة جلسة ليزر — Fitzpatrick ' + ft + "</h3>" +
     '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
     [["الجهاز/الموديل", g.device], ["الطول الموجي", g.device.replace(/[^0-9]/g, "") + " nm"], ["Spot Size", ""], ["Fluence (J/cm²)", ""], ["Pulse Duration", g.pulse], ["المنطقة", ""], ["عدد النبضات", ""], ["استجابة الجلد", ""]]
       .map(function(r){ return '<tr><td style="border:1px solid #999;padding:6px;width:30%;font-weight:700">' + r[0] + '</td><td style="border:1px solid #999;padding:6px">' + r[1] + "</td></tr>"; }).join("") +
     "</table>" +
-    '<div style="margin-top:10px;font-size:12px;line-height:2">أمان أحمر: ☐ حمل/رضاعة &nbsp; ☐ Isotretinoin/تحسس ضوئي &nbsp; ☐ Tan حديث &nbsp; ☐ نظارات العين &nbsp; ☐ نوع البشرة<br>توقيع الأخصائية: ____________ &nbsp;&nbsp; اعتماد د. كريم: ____________</div>';
+    '<div style="margin-top:10px;font-size:12px;line-height:2">أمان أحمر: ' + chk[0] + ' حمل/رضاعة &nbsp; ' + chk[1] + ' Isotretinoin/تحسس ضوئي &nbsp; ' + chk[2] + ' Tan حديث &nbsp; ' + chk[3] + ' نظارات العين &nbsp; ' + chk[4] + ' نوع البشرة<br>توقيع الأخصائية: ____________ &nbsp;&nbsp; اعتماد د. كريم: ____________</div>';
   var dash = $("page-dash");
   var had = dash.classList.contains("print-me");
   dash.classList.remove("print-me");
@@ -1623,7 +1637,7 @@ function bind(){
     download("karim-os-bookings-" + dayKey() + ".csv", "\ufeff" + lines.join("\r\n"), "text/csv");
   });
   $("btn-clearcache").addEventListener("click", function(){
-    try { localStorage.removeItem(CACHE_KEY); localStorage.removeItem(CACHE_AT); } catch(e){}
+    try { localStorage.removeItem(akey(CACHE_KEY)); localStorage.removeItem(akey(CACHE_AT)); localStorage.removeItem(CACHE_KEY); localStorage.removeItem(CACHE_AT); } catch(e){}
     S.bookings = []; S.lastSync = 0;
     renderAll(); renderSettings();
     toast("الكاش اتمسح — هيعيد المزامنة");

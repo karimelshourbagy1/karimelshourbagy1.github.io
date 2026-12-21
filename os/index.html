@@ -568,7 +568,7 @@ function rel(v){
   return fmtDate(v);
 }
 function intlPhone(p){
-  p = String(p || "").replace(/[^\d+]/g, "");
+  p = normDigits(p).replace(/[^\d+]/g, "");
   if (p.indexOf("+") === 0) p = p.slice(1);
   if (p.indexOf("00") === 0) p = p.slice(2);
   if (p.indexOf("20") === 0) return p;
@@ -601,8 +601,8 @@ function dispPhone(b){
   return p.length > 5 ? p.slice(0, 3) + "****" + p.slice(-2) : "****";
 }
 function dispMsg(b){ return canSeeDetails(b) ? (b.msg || "") : ""; }
-function pkgTotal(b){ return Math.max(0, parseInt(b.packageTotal, 10) || 0); }
-function pkgUsed(b){ return Math.max(0, parseInt(b.packageUsed, 10) || 0); }
+function pkgTotal(b){ return Math.max(0, parseInt(normDigits(b.packageTotal), 10) || 0); }
+function pkgUsed(b){ return Math.max(0, parseInt(normDigits(b.packageUsed), 10) || 0); }
 function pkgLeft(b){ return Math.max(0, pkgTotal(b) - pkgUsed(b)); }
 
 /* day text like "التلات 23/12" or "Tuesday 23/12" -> {d,m,y} */
@@ -636,7 +636,8 @@ function t12(v){
   var hh = h % 12; if (hh === 0) hh = 12;
   return hh + ":" + mi + suf;
 }
-function priceOf(b){ var n = parseFloat(String(b.price || "").replace(/[^\d.]/g, "")); return isNaN(n) ? 0 : n; }
+function normDigits(s){ return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function(d){ return "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d); }).replace(/[\u06F0-\u06F9]/g, function(d){ return "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d); }); }
+function priceOf(b){ var n = parseFloat(normDigits(b.price).replace(/[^\d.]/g, "")); return isNaN(n) ? 0 : n; }
 function isPaid(b){ return String(b.paid || "") === "1"; }
 function isCountable(b){ var s = statusOf(b); return s === "confirmed" || s === "attended"; }
 
@@ -686,6 +687,7 @@ async function ensureToken(){
 }
 function signOutLocal(){
   S.auth = null;
+  S.bookings = []; S.lastSync = 0; S.netErr = null;
   try { localStorage.removeItem(AUTH_KEY); } catch(e){}
   showAuth();
 }
@@ -773,16 +775,30 @@ async function fsCreate(data){
 }
 
 /* ---------------- cache + queue ---------------- */
+function acct(){ return ((S.auth && S.auth.email) || "guest").toLowerCase(); }
+function akey(base){ return base + "::" + acct(); }
+function migrateLegacyKeys(){
+  [CACHE_KEY, CACHE_AT, QUEUE_KEY].forEach(function(k){
+    try {
+      var v = localStorage.getItem(k);
+      if (v !== null) {
+        if (localStorage.getItem(akey(k)) === null) localStorage.setItem(akey(k), v);
+        localStorage.removeItem(k);
+      }
+    } catch(e){}
+  });
+}
 function loadCache(){
+  migrateLegacyKeys();
   try {
-    S.bookings = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
-    S.lastSync = Number(localStorage.getItem(CACHE_AT) || 0);
+    S.bookings = JSON.parse(localStorage.getItem(akey(CACHE_KEY)) || "[]");
+    S.lastSync = Number(localStorage.getItem(akey(CACHE_AT)) || 0);
   } catch(e){ S.bookings = []; }
 }
 function saveCache(){
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(S.bookings));
-    localStorage.setItem(CACHE_AT, String(S.lastSync));
+    localStorage.setItem(akey(CACHE_KEY), JSON.stringify(S.bookings));
+    localStorage.setItem(akey(CACHE_AT), String(S.lastSync));
   } catch(e){}
 }
 function mergeBookings(fresh){
@@ -793,11 +809,13 @@ function mergeBookings(fresh){
   out.sort(function(a, b){ return String(b.at || "").localeCompare(String(a.at || "")); });
   return out;
 }
-function getQueue(){ try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch(e){ return []; } }
-function setQueue(q){ try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch(e){} }
+function getQueue(){ try { return JSON.parse(localStorage.getItem(akey(QUEUE_KEY)) || "[]"); } catch(e){ return []; } }
+function setQueue(q){ try { localStorage.setItem(akey(QUEUE_KEY), JSON.stringify(q)); } catch(e){} }
 function queuePatch(id, patch){
-  var q = getQueue().filter(function(x){ return x.id !== id; });
-  q.push({ id: id, patch: patch, at: Date.now() });
+  var q = getQueue();
+  var ex = q.filter(function(x){ return x.id === id; })[0];
+  if (ex) { ex.patch = Object.assign(ex.patch || {}, patch); ex.at = Date.now(); }
+  else q.push({ id: id, patch: patch, at: Date.now() });
   setQueue(q);
 }
 async function flushQueue(){
@@ -1176,13 +1194,20 @@ function renderMoney(){
 function rulesText(){
   var email = (S.auth && S.auth.email) || "your-email@gmail.com";
   return [
+    "// قواعد الأبلكيشن ده (bookings) فقط.",
+    "// ⚠️ لا تستبدل بيها القواعد الكاملة لنظام العيادة /clinic/ — ضيفها جوّه ملف القواعد الموجود.",
     "rules_version = '2';",
     "service cloud.firestore {",
     "  match /databases/{database}/documents {",
+    "    function isOwner() {",
+    "      return request.auth != null && request.auth.token.email.lower() == '" + email.toLowerCase() + "';",
+    "    }",
     "    match /bookings/{docId} {",
-    "      allow create: if true;",
-    "      allow read, update, delete: if request.auth != null",
-    "        && request.auth.token.email.lower() == '" + email.toLowerCase() + "';",
+    "      // الموقع العام يقدر ينشئ طلب حجز بحالة pending بس، وبدون حقول داخلية.",
+    "      allow create: if (request.resource.data.status == 'pending'",
+    "        && request.resource.data.keys().hasOnly(['name','phone','msg','branch','branchId','day','time','service','page','status','at','pathway']))",
+    "        || isOwner();",
+    "      allow read, update, delete: if isOwner();",
     "    }",
     "  }",
     "}"

@@ -1,12 +1,18 @@
+// قواعد الأبلكيشن ده (bookings) فقط.
+// ⚠️ لا تستبدل بيها القواعد الكاملة لنظام العيادة /clinic/ — ضيفها جوّه ملف القواعد الموجود بدل استبداله.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /bookings/{docId} {
-      // الموقع بيحجز بدون تسجيل دخول
-      allow create: if true;
-      // القراءة والتعديل للدكتور بس (بدّل الإيميل)
-      allow read, update, delete: if request.auth != null
+    function isOwner() {
+      return request.auth != null
         && request.auth.token.email.lower() == 'your-email@gmail.com';
+    }
+    match /bookings/{docId} {
+      // الموقع العام: إنشاء طلب بحالة pending فقط وبدون حقول داخلية
+      allow create: if (request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['name','phone','msg','branch','branchId','day','time','service','page','status','at','pathway']))
+        || isOwner();
+      allow read, update, delete: if isOwner();
     }
   }
 }

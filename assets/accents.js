@@ -18,4 +18,37 @@
     if (btn) { btn.title = "اللون: " + labels[next]; btn.setAttribute("aria-label", "تغيير لون الموقع — الحالي " + labels[next]); }
     return next;
   };
+  function paintHeader() {
+    var thm = document.getElementById("thm");
+    var acc = document.getElementById("acc");
+    if (thm) {
+      var attr = document.documentElement.getAttribute("data-theme");
+      var dark = attr ? attr === "dark" : (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      thm.textContent = dark ? "☀" : "☾";
+      thm.title = dark ? "الوضع الفاتح" : "الوضع الداكن";
+      thm.setAttribute("aria-label", thm.title);
+      if (!thm.__wired) {
+        thm.__wired = 1;
+        thm.addEventListener("click", function () { setTimeout(paintHeader, 30); });
+      }
+    }
+    if (acc) {
+      acc.innerHTML = '<i style="display:block;width:12px;height:12px;border-radius:50%;background:var(--gold,#9A742B);margin:auto"></i>';
+      acc.title = "تغيير لون الموقع";
+      acc.setAttribute("aria-label", "تغيير لون الموقع");
+      if (!acc.__wired) {
+        acc.__wired = 1;
+        acc.addEventListener("click", function () { setTimeout(paintHeader, 30); });
+      }
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintHeader);
+  else paintHeader();
+  window.cycleAccent = (function (orig) {
+    return function () {
+      var r = orig.apply(this, arguments);
+      setTimeout(paintHeader, 30);
+      return r;
+    };
+  })(window.cycleAccent);
 })();

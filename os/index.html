@@ -259,6 +259,14 @@ html[dir="rtl"] .switch.on::after{transform:translateX(-20px)}
 .stat-mini:nth-child(4){border-top-color:var(--ok)}
 .tabs{box-shadow:0 -8px 24px rgba(20,18,16,.06)}
 .tabs button.on{background:linear-gradient(160deg,var(--gold-soft),transparent)}
+@media (max-width:380px){
+  .topbar .wrap{gap:6px}
+  .conn #conn-txt{display:none}
+  .icon-btn{padding:0 8px}
+  .brand small{display:none}
+  .chip{padding:6px 9px;font-size:.74rem}
+  .tabs button{font-size:.62rem}
+}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
 @media print{
@@ -612,9 +620,17 @@ function parseDay(b){
   if (!m) return null;
   var d = +m[1], mo = +m[2];
   if (!d || !mo || mo > 12) return null;
-  var now = new Date(), y = now.getFullYear();
-  if (mo < now.getMonth() - 5) y++;
-  return { d: d, m: mo, y: y };
+  var ref = b.at ? new Date(b.at) : new Date();
+  if (isNaN(ref)) ref = new Date();
+  var best = null, bestDiff = Infinity;
+  for (var dy = -1; dy <= 1; dy++) {
+    var y = ref.getFullYear() + dy;
+    var cand = new Date(y, mo - 1, d, 12, 0, 0);
+    if (cand.getMonth() !== mo - 1 || cand.getDate() !== d) continue;
+    var diff = Math.abs(cand.getTime() - ref.getTime());
+    if (diff < bestDiff) { bestDiff = diff; best = { d: d, m: mo, y: y }; }
+  }
+  return best;
 }
 function keyOf(o){ return o ? o.y + "-" + pad(o.m) + "-" + pad(o.d) : ""; }
 /* time text like "3:30 م" / "15:30" / "3:30 PM" -> minutes */
@@ -816,10 +832,17 @@ function saveCache(){
     localStorage.setItem(akey(CACHE_AT), String(S.lastSync));
   } catch(e){}
 }
-function mergeBookings(fresh){
+function mergeBookings(fresh, full){
   var map = {};
   S.bookings.forEach(function(b){ map[b.id] = b; });
   fresh.forEach(function(b){ map[b.id] = Object.assign(map[b.id] || {}, b); });
+  if (full) {
+    var qids = {};
+    getQueue().forEach(function(x){ qids[x.id] = 1; });
+    var fids = {};
+    fresh.forEach(function(b){ fids[b.id] = 1; });
+    Object.keys(map).forEach(function(k){ if (!fids[k] && !qids[k]) delete map[k]; });
+  }
   var out = Object.keys(map).map(function(k){ return map[k]; });
   out.sort(function(a, b){ return String(b.at || "").localeCompare(String(a.at || "")); });
   return out;
@@ -858,7 +881,7 @@ async function sync(opts){
   try {
     await flushQueue();
     var fresh = await fsList();
-    S.bookings = mergeBookings(fresh);
+    S.bookings = mergeBookings(fresh, fresh.length < 500);
     S.lastSync = Date.now();
     S.netErr = null;
     saveCache();
@@ -872,7 +895,7 @@ async function sync(opts){
     else setConn("err", "أوفلاين");
   } finally {
     syncing = false;
-    if (!S.netErr) setConn("ok", "متصل");
+    if (!S.netErr) setConn("ok", getQueue().length ? "متصل · تعديلات معلقة" : "متصل");
   }
 }
 function setConn(kind, txt){

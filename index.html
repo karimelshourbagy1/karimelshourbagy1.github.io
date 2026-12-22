@@ -620,7 +620,7 @@ function build(){var b=br(S.cl),n=$("name").value.trim(),ph=cleanPhone(),co=$("c
     "الفرع: "+(b?b.name:""),"اليوم المناسب: "+(S.d?dS(S.d):"أقرب ميعاد"),S.t?"الساعة المناسبة: "+t12(S.t):"",S.old==="1"?"كشفت قبل كده":S.old==="0"?"أول مرة":"",srcLabel()?"عرفتنا من: "+srcLabel():"",S.src==="ref"&&$("ref").value.trim()?"رشّحني: "+$("ref").value.trim():""].filter(Boolean);
   var code={v:1,lg:document.documentElement.lang==="en"?"en":undefined,p:ph,a:age,s:S.sex==="أنثى"?"f":S.sex==="ذكر"?"m":"",sv:S.svc,cl:S.cl,d:S.d,t:S.t,o:S.old,src:S.src,la:S.svc==="laser"?S.la.join("، "):"",rf:S.src==="ref"?$("ref").value.trim():""};
   Object.keys(code).forEach(function(k){if(code[k]===""||code[k]==null)delete code[k];});
-  return L.join("\n")+"\n\nكود الحجز: #KSB:"+b64(JSON.stringify(code));}
+  var __body=L.join("\n");if(__body.length>1850)__body=__body.slice(0,1850)+"…";return __body+"\n\nكود الحجز: #KSB:"+b64(JSON.stringify(code));}
 function payload(m){var b=br(S.cl);return {msg:m,name:$("name").value.trim(),phone:cleanPhone(),branch:b?b.name:"",day:S.d?dS(S.d):"",time:S.t?t12(S.t):"",service:svcLabel(),page:location.pathname,branchId:S.cl,status:"pending"};}
 function fbSave(p){var F={},P="projects/"+D.fb.p+"/databases/(default)/documents",id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);Object.keys(p).forEach(function(k){F[k]={stringValue:String(p[k]||"").slice(0,k==="msg"?2000:120)};});
   return fetch("https://firestore.googleapis.com/v1/"+P+":commit?key="+encodeURIComponent(D.fb.k),{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({writes:[{update:{name:P+"/bookings/"+id,fields:F},updateTransforms:[{fieldPath:"at",setToServerValue:"REQUEST_TIME"}],currentDocument:{exists:false}}]})});}

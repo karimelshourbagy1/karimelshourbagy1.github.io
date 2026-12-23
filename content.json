@@ -50,12 +50,12 @@
  "about": {
   "title": "عن د. كريم الشوربجي",
   "paras": [
-   "د. كريم الشوربجي، طبيب الأمراض الجلدية والتجميل والليزر وصحة الرجل. بيكشف وبيعمل الإجراءات في أكتر من مركز في القاهرة، وبيشتغل طبيب ليزر أول (Senior Laser Doctor) في DAO Derma.",
+   "د. كريم الشوربجي، طبيب الأمراض الجلدية والتجميل والليزر وصحة الرجل. بيكشف وبيعمل الإجراءات في أكتر من مركز في القاهرة، وبيشتغل Senior Doctor في DAO Clinicstor) في DAO Derma.",
    "هدفنا إنك تفهم حالتك كويس، وتمشي على خطة واضحة، ونفضل متابعين معاك بعد كل جلسة لحد ما توصل للنتيجة."
   ],
   "quals": [],
   "exp": [
-   "طبيب ليزر أول (Senior Laser Doctor) — DAO Derma"
+   "Senior Doctor at DAO Clinics"
   ],
   "values": [
    "التشخيص الأول، وبعدين العلاج",
@@ -66,11 +66,11 @@
   ],
   "title_en": "About Dr. Karim Elshourbagy",
   "paras_en": [
-   "Dr. Karim Elshourbagy is a physician specializing in dermatology, aesthetics, laser and men's health. He sees patients and performs procedures at several centers across Cairo, and works as Senior Laser Doctor at DAO Derma.",
+   "Dr. Karim Elshourbagy is a physician specializing in dermatology, aesthetics, laser and men's health. He sees patients and performs procedures at several centers across Cairo, and works as Senior Doctor at DAO Clinics.",
    "Our goal is for you to understand your condition well and follow a clear plan — and we stay with you after every session until you reach your result."
   ],
   "exp_en": [
-   "Senior Laser Doctor — DAO Derma"
+   "Senior Doctor at DAO Clinics"
   ],
   "values_en": [
    "Diagnosis first, then treatment",
@@ -957,10 +957,10 @@
     "dao-arabella",
     "dao-uvenues"
    ],
-   "intro": "في التجمع الخامس د. كريم الشوربجي بيشتغل طبيب ليزر أول في DAO Derma (أرابيلا ويوفينيوز): ليزر إزالة الشعر، علاج البشرة، والكشف الجلدي.",
+   "intro": "في التجمع الخامس د. كريم الشوربجي بيشتغل Senior Doctor في DAO Clinics (أرابيلا ويوفينيوز): ليزر إزالة الشعر، علاج البشرة، والكشف الجلدي.",
    "area_en": "Fifth Settlement (New Cairo)",
    "title_en": "Dermatologist & Laser Doctor in Fifth Settlement (New Cairo)",
-   "intro_en": "In the Fifth Settlement, Dr. Karim Elshourbagy works as Senior Laser Doctor at DAO Derma (Arabella and Uvenues): laser hair removal, skin treatments, and dermatology consultations."
+   "intro_en": "In the Fifth Settlement, Dr. Karim Elshourbagy works as Senior Doctor at DAO Clinics (Arabella and Uvenues): laser hair removal, skin treatments, and dermatology consultations."
   },
   {
    "file": "derma-heliopolis",
